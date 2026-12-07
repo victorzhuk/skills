@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.1
+
+### Patch Changes
+
+- [`4d1e90a`](https://github.com/victorzhuk/skills/commit/4d1e90a3116db9873efe80096ef32bd4d32fab7b) Thanks [@victorzhuk](https://github.com/victorzhuk)! - Clarify verification steps across the skill catalog, including CloudEvents payload validation, Go lint suppressions, and reporting skipped test coverage.
+
 ## 0.16.0
 
 ### Minor Changes
