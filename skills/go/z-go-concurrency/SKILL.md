@@ -17,7 +17,7 @@ Prefer independent state when the behavior allows it. Document the ownership or 
 4. Assign one closer to each channel. Join all senders before closing. `sync.Once` alone cannot prevent a send during close.
 5. Restrict channel direction in signatures with `chan<-` or `<-chan`.
 6. Select a buffer capacity from the intended backpressure. An unbuffered channel synchronizes each send with a receive.
-7. Include cancellation in operations that must unblock. A ready `ctx.Done()` case has no priority over another ready case.
+7. Give blocking operations a cancellation path when callers need to unblock them. A ready `ctx.Done()` case has no priority over another ready case.
 8. Reuse timers if repeated allocation matters. Check the module's timer semantics before selecting a reset protocol.
 
 ## Channel state and visibility
@@ -52,7 +52,7 @@ Prefer independent state when the behavior allows it. Document the ownership or 
 
 `errgroup.Group.Go` accepts `func() error`. `Wait` returns the first non-nil error after all group functions finish.
 
-From Go 1.25, `wg.Go(f)` starts and tracks a function that must not panic. Register new work before waiting on an empty group. Reuse the group after previous waits return.
+From Go 1.25, `wg.Go(f)` starts and tracks `f`. Pass it only functions from which no panic can escape, as required by `go doc sync.WaitGroup.Go`. Register new work before waiting on an empty group. Reuse the group after previous waits return.
 
 ## Sync Primitives
 
@@ -104,7 +104,7 @@ if err := g.Wait(); err != nil {
 
 ### singleflight — cache stampede prevention
 
-Give each service its own `singleflight.Group`. Do not copy it after first use. Include all result-dependent inputs in the key, including tenant or authorization scope.
+Give each service its own `singleflight.Group` and use the same instance after first use. Include all result-dependent inputs in the key, including tenant or authorization scope.
 
 Give shared work a service-owned context. Derive its deadline from the dependency contract. Cancel it when the service stops.
 

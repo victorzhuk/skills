@@ -29,7 +29,7 @@ One-line is fine for simple packages. Multi-line for packages with multiple resp
 
 ## Exported Symbol Comments
 
-Every exported function, method, type, and constant must have a doc comment.
+Check every exported function, method, type, and constant for a doc comment.
 
 Start with the symbol name + a verb phrase. Focus on when to call it, constraints, and
 error conditions — not what the code already shows:
@@ -51,7 +51,7 @@ func Create(o *Order) (string, error)
 For APIs that own resources or start concurrent work, document the applicable lifecycle contract:
 
 - State who closes, cancels, or otherwise releases each resource, and when.
-- State concurrent-use guarantees and any synchronization the caller must provide.
+- State which operations permit concurrent use and which require the caller to synchronize access.
 - Explain context lifetimes or cancellation behavior that differ from ordinary call-scoped use.
 - State whether background work continues after return and how callers stop it and wait for completion.
 
@@ -84,7 +84,7 @@ func Example() {
 }
 ```
 
-Examples with an output comment run and compare output during `go test`. Examples without one compile but do not run.
+`go test` compiles examples. An output comment also makes it execute the example and compare the result.
 
 Use `// Unordered output:` only when the contract permits reordering. [Go example tests](https://pkg.go.dev/testing#hdr-Examples)
 

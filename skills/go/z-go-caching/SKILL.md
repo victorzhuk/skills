@@ -170,7 +170,7 @@ func withinLimit(ctx context.Context, rdb *redis.Client, key string, windowMs, l
 
 Choose the outage policy at the endpoint when the limiter returns an error. Distinguish an unavailable limiter from an exhausted limit.
 
-Set the expiry on the first increment. Later hits must preserve the same window. A plain pipeline cannot guarantee atomicity.
+Set the expiry on the first increment. Compare expiry deadlines after subsequent hits to verify that the window stays fixed. A plain pipeline cannot guarantee atomicity.
 
 ### Atomic token bucket
 

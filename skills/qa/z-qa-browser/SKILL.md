@@ -12,13 +12,13 @@ Use the host's browser tools or the project's installed browser runner. Inspect 
 - Read the app's start/test wrappers, Playwright configuration, existing specs, and approved target.
 - Prefer native browser control when available. Use the installed CLI when the task needs it.
 - Microsoft's CLI package is `@playwright/cli`. Check the installed distribution and version with local help.
-- Do not assume a local command named `playwright-cli` has the same flags as another release.
+- Inspect the installed `playwright-cli` help before selecting flags for that release.
 
 ## Explore with current state
 
 Capture the page state before acting. Use observed refs or accessible locators. Refresh state after navigation or changes that invalidate the target.
 
-Current Playwright CLI accepts snapshot refs, CSS, and Playwright locators. Prefer refs for inspected interactive exploration and role/test-id locators for maintained specs. Do not invent refs or selectors.
+Current Playwright CLI accepts snapshot refs, CSS, and Playwright locators. Use refs from the current snapshot for interactive exploration. Base maintained role or test-id locators on inspected elements.
 
 Snapshot output may link to a saved file instead of printing the full tree. Read the returned artifact. Check the installed help for output flags before using `--raw`.
 
@@ -44,7 +44,7 @@ Read the storage path from configuration. Check that state reuse still exercises
 
 Use Playwright's `toHaveScreenshot()` when visual regression serves the requested surface. Follow existing browser, font, viewport, and tolerance settings. Review baseline changes rather than blindly accepting them.
 
-Do not infer that visual or accessibility testing is out of scope because a different project omitted it. Use the project's actual requirements and accessibility tooling.
+Determine visual and accessibility coverage from this project's requirements and available accessibility tooling.
 
 ## Run and check the result
 

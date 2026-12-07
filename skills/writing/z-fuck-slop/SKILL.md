@@ -30,7 +30,7 @@ A phrase match cannot establish who wrote a passage.
 | Repetitive cadence | Adjust the sentence that obscures emphasis or meaning. Preserve the requested register. |
 | Stock opening or conclusion | Start with the subject. End when the reader has the requested result. |
 
-Preserve genuine uncertainty and qualifications. Never add an example, number, source, or opinion to simulate specificity.
+Preserve genuine uncertainty and qualifications. Use examples, numbers, sources, and opinions only when the original material supports them.
 Keep meaningful counterarguments. Retain necessary terms, quotations, and the author's voice.
 
 ## Verify

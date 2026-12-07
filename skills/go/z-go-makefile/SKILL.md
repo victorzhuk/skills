@@ -77,7 +77,7 @@ build: | $(BUILD_DIR)
 ## Never write binaries to the repo root
 
 A bare `go build ./cmd/app` drops an `app` binary in the working dir and pollutes the tree.
-Always pass `-o $(BUILD_DIR)/<name>`.
+Set `-o $(BUILD_DIR)/<name>` on each binary build and check the artifact at that path.
 
 ## Embedded assets
 
@@ -169,7 +169,6 @@ Pin the selected Air version. Build into the project output directory. If Task a
 
 ## Do not
 
-- Bare root `go build` (drops a binary in the tree) — always `-o $(BUILD_DIR)/…`.
 - Repeat the same `go build` flags across recipes — hoist them into `GO_BUILD`.
 - Mix the two help-comment conventions (inline and standalone) in the same Makefile.
 - Install an unreviewed generator version during a build. Use the project's pinned tool mechanism.

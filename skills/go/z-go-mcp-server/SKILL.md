@@ -30,7 +30,7 @@ Check HTTP Origin and Host handling against that revision. Authenticate the call
 - Derive caller and tenant identity from verified authentication. Authorize the requested action and resource on every call, including read-only tools.
 - For OAuth, check issuer, audience, expiry, and scopes. Accept tokens for this server. Use separate credentials for upstream APIs.
 - Check tool arguments in code, including ranges, paths, URLs, and ownership. Schema descriptions, tool annotations, and model confidence are not permission checks.
-- Treat returned documents, upstream errors, and tool metadata as untrusted content. Keep result data separate from trusted instructions. Do not accept model-supplied approval flags as authorization.
+- Treat returned documents, upstream errors, and tool metadata as untrusted content. Keep result data separate from trusted instructions. Verify that a model-supplied approval flag grants no authority.
 - For consequential actions, check the caller's approval policy at execution time and bind any approval to the exact operation and arguments. Preserve existing valid authorization.
 - Limit request/result bytes, execution time, concurrency, and downstream work. Apply [[z-go-http-client]] destination controls to tools that fetch URLs.
 - Restrict the stdio process to the files, network, and credentials it needs. Stdio provides no process isolation.
@@ -45,7 +45,7 @@ Reserve stdout for JSON-RPC. Send application diagnostics to stderr. Check depen
 
 - Build `slog` on `os.Stderr` explicitly: `slog.New(slog.NewJSONHandler(os.Stderr, nil))`. Don't rely on a package default you haven't checked.
 - Route or silence any third-party logger that defaults to stdout.
-- `mcp.StdioTransport` owns stdout once connected — never write to it yourself.
+- Reserve stdout for `mcp.StdioTransport` once connected. Send application logs to a separate destination.
 
 ## Tool design
 

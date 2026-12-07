@@ -153,7 +153,7 @@ pattern here, not a violation — gate it, don't run it unconditionally.
 
 ## Do not
 
-- Interpolate user input into SQL — always parameterize.
+- Interpolate user input into SQL text. Pass input values as query parameters.
 - Discard the rows returned by a statement with `RETURNING`.
 - Omit `rows.Close()` or `rows.Err()` — silent leaks and partial results.
 - Drop the caller's context. Use the context-aware database method.

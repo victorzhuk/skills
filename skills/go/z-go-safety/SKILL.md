@@ -136,7 +136,7 @@ Choose absolute and relative tolerances for the domain. Define how comparisons h
 4. `defer` cleanup immediately after resource open
 5. Reserve zero as invalid only when the enum needs that distinction.
 6. Inject a clock when logic needs a controllable time source.
-7. `crypto/rand` for keys, never `math/rand`
+7. Generate keys with `crypto/rand`. Reject key-generation paths that use `math/rand`.
 
 ---
 
@@ -146,7 +146,7 @@ Return initialization errors explicitly. With `sync.Once`, store both the result
 
 Enums — plain `iota` from 0, with a real state at zero (observed default):
 `const ( Add Operation = iota; Subtract; Multiply )`. Use `iota + 1` only when
-zero-as-invalid genuinely matters and an unset value must be caught.
+zero represents an invalid value and callers need to detect an unset field.
 
 ---
 
@@ -165,7 +165,7 @@ var re = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
 ```
 
 Use recovery only for an owned panic protocol or an isolated containment boundary.
-The boundary must clean up, preserve diagnostics, and return an explicit failure.
+At the boundary, clean up, preserve diagnostics, and return an explicit failure.
 Call `recover` directly from a deferred function in the panicking goroutine. Re-panic unexpected values. See [[z-go-errors]].
 
 ---

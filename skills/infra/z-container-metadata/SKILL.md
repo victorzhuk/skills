@@ -27,9 +27,9 @@ Use string keys and values. Populate only fields supported by build or repositor
 | `vendor`, `authors` | Verified publisher and contact metadata |
 
 - Derive values once when emitting them in multiple locations.
-- Identify modified source accurately. Do not attach a clean release version to unrelated or modified content.
+- Attach a clean release version only to the matching unmodified source. Identify modified source accurately.
 - Inspect inherited labels. Override values that still describe the base image instead of the final image.
-- Keep custom keys under a namespace the publisher controls. Do not extend the reserved `org.opencontainers` namespace.
+- Put custom keys in a namespace the publisher controls. Reserve `org.opencontainers` for its defined keys.
 
 ## Migrate Label Schema
 
@@ -45,7 +45,7 @@ Use OCI conventions for new keys. Preserve legacy keys while identified consumer
 | `usage` | `documentation`, only when the value is a URL |
 
 Keep a container file path in legacy `usage` until a real documentation URL exists.
-Do not invent OCI equivalents for `schema-version`, `docker.*`, or `rkt.*`.
+Map `schema-version`, `docker.*`, and `rkt.*` only where an OCI equivalent is defined.
 When retaining Label Schema compatibility, use `org.label-schema.schema-version="1.0"` as specified by its convention.
 Keep legacy descriptions within 300 characters and values in UTF-8.
 
@@ -62,7 +62,7 @@ Keep legacy descriptions within 300 characters and values in UTF-8.
 - Inspect final image labels and the selected OCI annotation locations.
 - Compare revision, version, timestamp, and license values against their source records.
 - Compare values across metadata locations. Inspect what the intended consumer displays.
-- Report any registry verification that could not run. Do not publish merely to complete metadata verification.
+- Report any registry check that could not run. If it requires a push outside the requested scope, leave the check pending.
 
 ## References
 

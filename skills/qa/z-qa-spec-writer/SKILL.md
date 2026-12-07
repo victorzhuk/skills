@@ -40,17 +40,18 @@ import { it } from 'vitest';
 it.todo('rejects an expired token');
 ```
 
-Do not treat these examples as framework installation instructions.
+Apply these patterns to the framework already declared in the project.
 
 ## Check the artifact
 
 Use the repository's test-compilation or collection target.
 
-- **Go.** Use bounded `go test -c` on each target package with explicit build parallelism and an output directory. `go build` ignores test files. A run with `-run '^$'` can still execute package initialization and `TestMain`.
-- **TypeScript.** Run the project typecheck with the new test files in scope. Then run test collection or the skipped tests.
-- **Python.** Use bounded pytest collection to check imports and test discovery. Collection can execute module code. Run the selected tests to exercise fixture setup when applicable.
-- Check that every requested stub reports skip or todo. Record its unimplemented coverage as a gap.
+- **Go.** Compile each target package with bounded `go test -c`, explicit build parallelism, and an output directory. Compilation cannot observe `t.Skip`. When execution is in scope, select the stub by name with `go test -v -count=1 -run '^TestRejectExpiredToken$'`. Use the actual test name and package. Even an empty selection can execute package initialization and `TestMain`.
+- **TypeScript.** Run the project typecheck with the new test files in scope. Collect or run the selected stubs as the task permits.
+- **Python.** Use bounded pytest collection to check imports and test discovery. Collection can execute module code. Run selected tests only when execution is in scope.
 
-Honor [[z-testing-strategy]] and literal dispatched command contracts. Do not call skipped stubs completed behavior tests.
+Report skip or todo only when the runner reports that status for the named stub. Otherwise report what was verified, such as “compiled; skip not observed.” List every stub as a coverage gap, not a completed behavior test.
+
+Honor [[z-testing-strategy]] and literal dispatched command contracts.
 
 See [[z-qa-analyst]], [[z-qa-debugger]], [[z-go-testing]], [[z-go-bdd]].

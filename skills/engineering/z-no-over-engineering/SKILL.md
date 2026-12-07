@@ -25,7 +25,7 @@ Add a dependency only when its present benefit warrants its maintenance cost.
 
 - Add an abstraction for a current ownership, invariant, dependency, representation, lifecycle, or substitution need.
 - A real boundary can justify an interface or DTO on first use. Caller and implementation counts alone decide nothing.
-- Keep each decision or invariant in one authoritative owner. Share behavior that must change together, not merely similar text.
+- Give each decision or invariant one authoritative owner. Share an implementation when one decision governs all its callers.
 - Fix a shared defect at its owning boundary, then update every affected caller and contract.
 - Identify the caller, contract, or observed failure before introducing a flag, option, or plugin point.
 

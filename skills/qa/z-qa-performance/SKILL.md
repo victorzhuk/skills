@@ -11,7 +11,7 @@ Choose the workload and success contract before choosing a tool. Reuse the proje
 
 Record the target, authorization, traffic, data, duration, concurrency, and cleanup plan. Derive latency and error thresholds from service requirements or the stated experiment.
 
-Use existing k6 or Locust scripts when appropriate. Do not reject another established tool based on unrelated project history.
+Use existing k6 or Locust scripts when appropriate. Evaluate other established tools against this project's workload and requirements.
 
 ## Choose the workload model
 
@@ -60,7 +60,7 @@ export default function () {
 }
 ```
 
-Assert each branch's business outcome. If creation requires HTTP 201, HTTP 200 must fail the check.
+Assert each branch's business outcome. For a creation contract that requires HTTP 201, exercise both responses and verify that HTTP 200 fails.
 
 Separate endpoint latency using tags or metrics when an aggregate can hide a slow critical operation. Check adequate sample counts before interpreting p99.
 

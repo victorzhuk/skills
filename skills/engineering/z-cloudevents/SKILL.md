@@ -28,7 +28,7 @@ Separate the event envelope, payload contract, and transport binding. Use the re
 | `dataschema` | Identify the payload schema with a nonempty URI when supplied. |
 
 - Preserve `source` and `id` when retrying the same event. Deduplicate by both values when sources share a consumer.
-- Create a new identity when producing a distinct derived event. Do not reuse an entity ID for every occurrence.
+- Assign a new identity to each distinct derived event, including successive events about the same entity.
 - Use lowercase ASCII letters and digits for extension names. Keep extensions outside payload fields.
 - Retain unknown extensions when forwarding events without semantic changes.
 
@@ -39,16 +39,16 @@ Separate the event envelope, payload contract, and transport binding. Use the re
 | Structured JSON | Put the envelope and payload in the body. Use `Content-Type: application/cloudevents+json`. |
 | Binary | Put payload bytes in the body and context in `ce-*` headers. `Content-Type` represents `datacontenttype`. |
 
-- Do not emit `ce-datacontenttype` in HTTP binary mode.
+- Omit `ce-datacontenttype` from binary-mode headers. Send the payload media type in `Content-Type` when supplied.
 - Apply the HTTP binding's percent encoding to attribute values, including spaces, quotes, percent signs, and Unicode.
 - Decode quoted header values before one percent-decoding pass. Reject invalid UTF-8 sequences.
 - Detect mode from the binding's content-type rules. A JSON body alone does not identify a structured CloudEvent.
-- In JSON event format, encode binary payloads as `data_base64`. Never emit both `data` and `data_base64`.
-- Store JSON payloads directly in `data`. Do not serialize an object into a JSON string a second time.
+- Use `data_base64` for binary payloads in JSON event format. Reject envelopes containing both `data` and `data_base64`, even if `data` is null.
+- Round-trip an object payload and check that `data` remains an object after one JSON decode.
 - Preserve the distinction between absent `data` and explicit JSON null.
-- Decode null context attributes as absent. Required attributes must still have valid non-null values.
+- Decode null context attributes as absent. Reject the event if a required attribute is absent or invalid.
 - Treat omitted `datacontenttype` as JSON for JSON event format. Make that implied type explicit when transcoding.
-- Use batching only when the selected binding and receiving implementation support it. HTTP batching must also be solicited.
+- Enable batching only when the binding and receiver support it. For HTTP, also require a solicited batch.
 
 ## Evolve and process
 
@@ -56,7 +56,7 @@ Separate the event envelope, payload contract, and transport binding. Use the re
 - Verify the envelope and payload independently. A valid envelope does not establish payload validity or publisher authenticity.
 - Define retries, ordering, acknowledgments, and exactly-once guarantees in the transport and application contract.
 - Apply the smallest payload and metadata limits across the actual route.
-- Resolve schema URIs through trusted, pinned resources. Do not automatically fetch arbitrary received URIs.
+- Resolve schema URIs through trusted, pinned resources. Check that an unknown URI triggers no outbound request.
 
 ## Do not
 
@@ -69,10 +69,21 @@ Separate the event envelope, payload contract, and transport binding. Use the re
 1. Round-trip representative events through the production encoder and decoder in each supported mode.
 2. Exercise missing required attributes, empty identifiers, invalid attribute types, and unsupported spec versions.
 3. Accept optional context attributes encoded as null. Exercise JSON, binary, absent, and null payloads separately.
-4. Reject conflicting `data` and `data_base64` members. Test HTTP header escaping, quoted values, and invalid UTF-8.
+4. Accept a valid envelope with `"data_base64": "AA=="` as its only payload member. Add `"data": null` and verify rejection. The [1.0.2 envelope schema](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/cloudevents.json) permits both members. Pin it locally as `cloudevents.json` beside this wrapper. Draft 7 ignores constraints placed beside `$ref` in the same object.
+
+   ```json
+   {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "allOf": [
+       {"$ref": "cloudevents.json"},
+       {"not": {"required": ["data", "data_base64"]}}
+     ]
+   }
+   ```
+
 5. Verify unsupported or unsolicited HTTP batching stays disabled.
 6. Verify retries preserve identity and equal IDs from different sources remain distinct.
-7. Verify extensions and payload meaning survive the actual intermediary path.
+7. Test HTTP header escaping, quoted values, and invalid UTF-8. Verify extensions and payload meaning survive the actual intermediary path.
 8. Run bounded contract tests through the repository wrapper. Report the binding, SDK version, modes, and results.
 
 ## References

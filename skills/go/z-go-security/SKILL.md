@@ -139,7 +139,7 @@ See [Go's traversal-resistant file APIs](https://go.dev/blog/osroot) for `os.Roo
 
 ## Secrets
 
-Never commit credentials. Inject via env or secret manager:
+Keep credentials out of tracked files. Inject them through the environment or a secret manager:
 
 ```go
 type Config struct {

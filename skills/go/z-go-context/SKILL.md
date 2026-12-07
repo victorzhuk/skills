@@ -23,7 +23,7 @@ Use `context.AfterFunc(ctx, fn)` to schedule cleanup on cancellation. Its stop f
 
 - Pass `ctx context.Context` as the first argument to context-aware operations.
 - Pass a context per operation. Preserve a public API's established context ownership when compatibility requires it.
-- Use `context.TODO()` while the caller lacks an appropriate parent. Never pass nil.
+- Pass a non-nil context. Use `context.TODO()` while the caller lacks an appropriate parent.
 - Propagate the request's context. A new root drops its deadline, cancellation, and values.
 - Call the returned cancel function on every exit path. In a loop, release each iteration's resources promptly.
 - Define a private comparable key type for context values.
@@ -44,7 +44,7 @@ func (s *OrderService) Create(ctx context.Context, o Order) error {
 }
 ```
 
-Always use context-aware variants: `QueryContext`, `ExecContext`, `NewRequestWithContext`.
+Propagate the caller's context into I/O using `QueryContext`, `ExecContext`, and `NewRequestWithContext`.
 
 ## Cancellation
 
@@ -63,7 +63,7 @@ For fan-out patterns see [[z-go-concurrency]].
 
 ## Timeouts and deadlines
 
-Always `defer cancel()` — discarding the cancel return leaks the timer resource.
+Defer `cancel()` after creating a timeout or deadline context so early returns also release its timer resources.
 
 ```go
 // relative — most common
@@ -111,7 +111,7 @@ Use only when work deliberately outlives the request. Give it its own bound
 with `context.WithTimeout(context.WithoutCancel(ctx), limit)`, and arrange
 application-owned shutdown and joining through [[z-go-concurrency]]. A timeout
 alone does not make ignored cancellation safe or guarantee delivery of audit
-records. For work that must survive process exit, use durable delivery.
+records. Use durable delivery for work that needs to survive process exit.
 
 `context.Background()` would drop request values. Keeping `ctx` would retain
 request cancellation. Neither choice replaces an explicit worker lifetime.

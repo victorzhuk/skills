@@ -83,7 +83,7 @@ _, err = pool.Exec(ctx,
 | `<=>` | cosine | use when vector magnitude is not meaningful |
 | `<#>` | inner product | multiply by -1 to get similarity |
 
-Choose one and be consistent — the index operator class must match the query
+Choose the index operator class for the query's distance
 operator (see Index trade-off below).
 
 ## k-nearest-neighbour query
@@ -182,7 +182,7 @@ CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_
 ```
 
 The operator class (`vector_cosine_ops`, `vector_l2_ops`, `vector_ip_ops`)
-must match the distance operator used in queries.
+determines which query distance operator the index supports. Check that the selected pair matches.
 
 ## Do not
 

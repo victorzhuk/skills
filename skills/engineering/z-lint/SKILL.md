@@ -19,7 +19,7 @@ Select the requested paths or changed files. Include staged, unstaged, and untra
 
 For Git discovery, use NUL-delimited output from `git diff --name-only -z`, `git diff --cached --name-only -z`, and `git ls-files --others --exclude-standard -z`. Preserve spaces and other filename characters when passing arguments.
 
-If no relevant files changed, report that result. Do not expand to the whole repository without a reason in the requested scope.
+If no relevant files changed, report that result. Expand to the whole repository only when the requested scope justifies it.
 
 ## Run checks
 
@@ -35,7 +35,7 @@ Use the installed version's help for flags. These are common raw fallbacks only 
 | Go | `gofmt -l <files>` and the project's linter or vet target | `gofmt -w <files>` |
 | Rust | scoped repository rustfmt/clippy targets | corresponding format target |
 
-Do not assume workspace-wide Cargo commands respect a single-file scope. State package-level checks explicitly when required.
+Check which packages and targets Cargo will inspect. State any required package-level checks when the request names a single file.
 
 Check Biome's installed help before applying fixes. Its `--write` and `--fix` flags apply safe fixes by default. Unsafe fixes need separate intent.
 

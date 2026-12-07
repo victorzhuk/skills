@@ -92,7 +92,7 @@ Grant `id-token: write` to the publish job. Grant `contents: write` only to the 
 - Test only the shape of a version string. Compare the built CLI version with `package.json`, including prerelease and build metadata.
 - Reuse a published package version or release tag. Select a new version for a new release.
 - **Set `NODE_AUTH_TOKEN` when using OIDC** — trusted publishing needs only `id-token: write`. Add the token env only on the token path.
-- **Interpolate untrusted event input into `run:`** — the tag guard reads `process.env.GITHUB_REF_NAME`, never a `${{ }}` shell splice.
+- **Interpolate untrusted event input into `run:`** — read the tag from `process.env.GITHUB_REF_NAME`. A `${{ }}` splice inserts event data into shell source.
 
 ## Checks
 

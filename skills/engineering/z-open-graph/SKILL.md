@@ -34,7 +34,7 @@ Emit Open Graph metadata with `property` and `content` attributes in the documen
 - Repeat root properties for multiple values. Put the preferred value first. It takes precedence in a conflict.
 - Keep `og:url` consistent with the intended canonical page. Exclude transient tracking parameters from object identity.
 - Use absolute public HTTPS URLs for page and media resources when preparing public previews.
-- Escape dynamic values as HTML attributes. Never concatenate untrusted text directly into markup.
+- Escape dynamic values for their HTML attribute context. Check that quotes in an input value cannot end the attribute or introduce markup.
 
 ## Verify platform behavior
 

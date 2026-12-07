@@ -10,7 +10,7 @@ Derive the relationship from the public contract. Check the crate's resolved Eph
 
 ## Write the property
 
-Reversing the input must preserve the result of an ascending integer sort.
+Compare the ascending integer sort of an input with the ascending sort of its reverse. Check for identical results.
 A constant output also satisfies that relation. Check ordering and element multiplicities to detect that defect.
 
 ```rust

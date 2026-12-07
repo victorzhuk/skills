@@ -40,7 +40,7 @@ Test each reversible Down migration. For irreversible changes, document and test
 
 ## PL/pgSQL and multi-statement blocks
 
-Functions, procedures, and triggers contain inner semicolons that goose must not split on.
+Keep the inner semicolons of functions, procedures, and triggers inside a single goose statement.
 Wrap each such statement with `StatementBegin` / `StatementEnd`:
 
 ```sql

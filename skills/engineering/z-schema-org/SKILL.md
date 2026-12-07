@@ -16,13 +16,13 @@ Describe the page's actual entities with verified Schema.org terms and facts fro
 
 ## Model the entities
 
-- Choose the most specific type supported by the content. Do not force every page into `Product` or `Article`.
+- Choose the most specific type supported by the content. Use `Product` or `Article` only for pages that describe one.
 - Distinguish the page from the entity it describes, such as an organization, event, product, or person.
 - Preserve existing stable `@id` values. Derive new identifiers from verified canonical URLs and a consistent fragment convention.
 - Reuse identifiers for shared entities. Use `@graph` when several linked entities need separate definitions.
 - Use `sameAs` only for verified identity links, not arbitrary related pages.
 - Represent dates, durations, quantities, and enumerations according to each property's documented value types.
-- Omit unsupported facts. Never invent prices, availability, reviews, ratings, credentials, or business details.
+- Trace prices, availability, reviews, ratings, credentials, and business details to the source content. Omit unsupported facts.
 
 ## Emit the markup
 

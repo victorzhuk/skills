@@ -37,6 +37,6 @@ Avoid inserting caller input into shell code with `{{file}}`. Interpolation happ
 ## Check the recipe
 
 List the recipes. Check the changed signature and description. Run the recipe with representative arguments. Check its output and exit status.
-For the example, pass a file with spaces in its name and a known line count. A missing file must produce a nonzero exit status.
+For the example, pass a file with spaces in its name and check the reported line count. Repeat with a missing file and check for a nonzero exit status.
 
 Consult the [Just Programmer's Manual](https://just.systems/man/en/) for syntax and version requirements.

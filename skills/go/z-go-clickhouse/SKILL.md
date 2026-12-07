@@ -82,7 +82,7 @@ Inspect the effective size, query-count, and timeout settings. Flush defaults an
 
 Inspect the table engine, deduplication settings, and retention window. Keep retry payloads, ordering, and block boundaries stable. [MergeTree settings](https://clickhouse.com/docs/reference/settings/merge-tree-settings)
 
-Use a stable `insert_deduplication_token` for the same logical insert when the engine supports it. Never reuse tokens across distinct writes.
+Use a stable `insert_deduplication_token` for retries of one logical insert when the engine supports it. Assign different tokens to distinct writes.
 
 Check async deduplication on the deployed version. Before 26.1, dependent incremental materialized views could still contain duplicates after a retry. Test both source and view. [ClickHouse 26.1](https://clickhouse.com/blog/clickhouse-release-26-01)
 
@@ -123,7 +123,7 @@ Use partitions for lifecycle operations, such as dropping a month. Keep partitio
 
 Measure `LowCardinality(String)` for columns with repeated values. Compare storage and query cost on representative data.
 
-Use `Nullable` when absence has a distinct meaning. A sentinel must preserve that meaning in every aggregate and predicate.
+Use `Nullable` when absence has a distinct meaning. Before choosing a sentinel, verify that every aggregate and predicate preserves that meaning.
 
 ## Reading the latest row: FINAL vs argMax
 

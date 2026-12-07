@@ -211,7 +211,7 @@ Give each listener a separate drain budget. Preserve each shutdown error.
 After a drain failure, follow the bounded recovery policy in [[z-go-entrypoint]].
 `Server.Close` does not join handlers. Close and join hijacked connections separately before releasing their dependencies.
 
-The public mux MUST NOT register `/metrics` — scraping and profiling traffic never touches the API listener. Check probe:
+Keep metrics and profiling traffic off the public API listener. Check that the public mux has no `/metrics` handler. Probe the management listener separately:
 
 ```sh
 curl -s localhost:9090/metrics | grep http_request_duration
@@ -219,7 +219,7 @@ curl -s localhost:9090/metrics | grep http_request_duration
 
 ## /healthz + /readyz producer contract
 
-Two endpoints, two meanings — never merge them:
+Expose liveness and readiness on separate endpoints:
 
 - `GET /healthz` reports process liveness. Keep remote dependencies out of this handler.
 - `GET /readyz` reports whether the instance can serve traffic. Bound checks for required dependencies. Return a safe failure response.

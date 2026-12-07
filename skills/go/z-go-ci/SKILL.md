@@ -156,7 +156,7 @@ jobs:
           exit-code: 0
 ```
 
-Preserve both publishers' `needs` dependencies. A `workflow_run` publisher must check the event, branch, head SHA, and prerequisite results.
+Preserve both publishers' `needs` dependencies. Before publishing from `workflow_run`, verify the event, branch, head SHA, and prerequisite results.
 
 Keep registry credentials out of jobs that execute untrusted pull request code.
 

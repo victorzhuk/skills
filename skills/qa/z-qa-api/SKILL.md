@@ -33,12 +33,12 @@ func TestIntegrationStore(t *testing.T) {
 }
 ```
 
-`TestIntegration` naming alone does not skip tests. A `TestMain` branch that calls `m.Run()` still executes selected tests. If short mode omits shared setup, all dependent tests must skip before using it.
+`TestIntegration` naming alone does not skip tests. A `TestMain` branch that calls `m.Run()` still executes selected tests. If the project omits shared setup in short mode, verify that each dependent test skips before accessing its fixture.
 
 - Bound dependency startup and connection attempts.
 - Check container startup, connection-string, migration, pool-creation, and readiness errors.
 - Register cleanup immediately after each successful allocation. Close clients before terminating containers.
-- Isolate records or transactions across tests. Do not share mutable test state accidentally.
+- Isolate records or transactions across tests. Check that one test can modify its records without affecting another.
 - Keep Ryuk enabled by default. Disable it only for a documented CI limitation with an alternative cleanup mechanism.
 - Run short mode without external services. Then run the actual integration target with its dependencies.
 
@@ -60,11 +60,11 @@ printf '%s' "$body" | jq -e '.status == "ok"' >/dev/null
 
 Set `HEALTH_URL` from the verified target. This Bash example expects status 200 and the documented JSON value. A substring check would also match `unhealthy`.
 
-A declarative tool such as Hurl is appropriate when already adopted. Do not add it merely to replace working repository tests.
+Use an adopted declarative tool such as Hurl when appropriate. Keep working repository tests when replacement alone would introduce a new tool.
 
 ## Do not
 
-- Count an unexpected status as a pass. A rejection test must assert its expected error response.
+- Count an unexpected status as a pass. Assert the error response specified for each rejection case.
 - Ignore errors during fixture setup.
 - Disable cleanup globally to hide a container startup failure.
 - Copy real tokens, credentials, or sensitive responses into committed fixtures.

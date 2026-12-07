@@ -33,7 +33,7 @@ Inspect the implementation and tests before drafting. Determine:
 - Service calls, persistence, events, and best-effort effects
 - Success, failure, retry behavior, and concurrency risks
 
-Do not invent a feature flag or error code to fill a template. Separate verified current behavior from a proposed change.
+Include feature flags and error codes only when the source establishes them. Separate verified current behavior from a proposed change.
 
 ## Normal-operation template
 
@@ -49,7 +49,7 @@ Use this fallback only when no local convention supplies one:
 8. **Errors.** Document caller-visible failures. For jobs, include observable failures and retry behavior.
 9. **Caveats** — concrete race windows, partial effects, and limitations.
 
-Read operations and scheduled jobs can fail. Do not omit their error contract.
+Document the error contract for read operations and scheduled jobs as well as writes.
 
 ## Diagrams
 
@@ -85,7 +85,7 @@ Use one language for prose. Keep exact identifiers distinct from translated labe
 
 Keep flow contracts about RPCs, fields, flags, services, and observable behavior. Retain source evidence in the review record rather than making the published contract depend on line numbers.
 
-Link the new flow from the existing index. Update existing companion docs only when an operation or invariant changes. Do not create a separate architecture tree merely to complete this procedure.
+Link the new flow from the existing index. Update existing companion docs only when an operation or invariant changes. Keep the flow in the existing documentation tree.
 
 ## Verify
 

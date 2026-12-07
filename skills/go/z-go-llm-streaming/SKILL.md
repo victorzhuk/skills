@@ -9,7 +9,7 @@ Select the model interface and the client-visible stream contract before impleme
 
 ## Trust boundary
 
-Build privileged instructions and trusted history on the server. Do not decode a public request directly into the internal `Request` below: clients cannot select system/developer roles, replace stored tool results, or raise server-owned limits. Authorize conversation and retrieval access per caller and tenant.
+Build privileged instructions and trusted history on the server. Decode public requests into a separate input type. Verify that clients cannot select system/developer roles, replace stored tool results, or raise server-owned limits. Authorize conversation and retrieval access per caller and tenant.
 
 Keep retrieved documents, user content, and tool results separate from trusted instructions. Authorize tool arguments at execution. Structured output and prompt delimiters cannot enforce permissions.
 

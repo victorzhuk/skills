@@ -98,9 +98,9 @@ non-zero without opening ports.
 
 ## .env.example mirror
 
-Every `env:"NAME"` key in the config struct MUST appear in a committed `.env.example` as
+Compare the config struct with the committed `.env.example`. For every `env:"NAME"` key, include
 `NAME=<safe-default-or-empty>`, each with a `# required` or `# optional` comment. Secrets
-(`DATABASE_URL` and friends) get an empty value plus `# required` — never a real secret.
+(`DATABASE_URL` and similar fields) get an empty value plus `# required`. Keep credential values out of the template.
 Ignore `.env` in Git. Commit the example template.
 
 Read the expected keys with the library.

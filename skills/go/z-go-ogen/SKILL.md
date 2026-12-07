@@ -115,7 +115,7 @@ func toGenStatus(s domain.Status) (gen.Status, error) {
 }
 ```
 
-Always call `gs.Validate()` after casting a domain enum to a gen enum. A bare cast
+Call `gs.Validate()` after each cast from a domain enum to a gen enum. A bare cast
 compiles but silently passes unknown values to clients when the two sets drift.
 
 ## Security handlers
@@ -127,7 +127,7 @@ Inspect the generated security interface and the pinned error handler. Return sa
 
 ## Validation and error responses
 
-Keep request-shape validation in the generated transport and business validation in the use case. Declare each expected error response in the OpenAPI spec, regenerate, then implement the actual generated response signature. Test a success, not-found, validation failure, and denied authorization against the real generated server. Unexpected internal errors must be logged once and translated to a safe transport response.
+Keep request-shape validation in the generated transport and business validation in the use case. Declare each expected error response in the OpenAPI spec, regenerate, then implement the actual generated response signature. Test a success, not-found, validation failure, and denied authorization against the real generated server. Inject an unexpected internal error and verify one log entry and a safe transport response.
 
 ## Wiring the server
 

@@ -55,7 +55,7 @@ Use [the review checklist](references/checklist.md). Mark each applicable contro
 
 - Test allowed operations and denied cross-user, cross-tenant, and elevated operations at the implementation boundary.
 - Exercise malformed and oversized input, forbidden destinations, exhausted budgets, and safe error handling.
-- Review secret and dependency scan findings, including build-time exposure. Do not auto-accept findings.
+- Review secret and dependency scan findings, including build-time exposure. Require an explicit review decision before accepting a finding.
 - Compare the deployed session flow and response headers with the required browser controls.
 - Check actual tool, storage, and network outcomes for injection tests. A refusal message is insufficient evidence.
 

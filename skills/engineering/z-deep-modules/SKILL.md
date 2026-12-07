@@ -11,12 +11,12 @@ Hide useful behavior behind a small interface. Apply this as a design lens while
 
 - **Module:** an interface and its implementation, from a function to a larger subsystem.
 - **Interface:** what callers must know, including types, invariants, ordering, errors, configuration, and performance.
-- **Depth:** useful behavior hidden relative to the interface a caller must learn.
+- **Depth:** how much useful behavior an interface hides compared with what callers need to know to use it.
 - **Seam:** a point where behavior can be substituted without editing callers.
 - **Adapter:** an implementation that translates or supplies behavior at a seam.
 - **Locality:** how closely a change, its consequences, and its verification stay together.
 
-Use the project's terms such as service, component, API, or boundary when they carry the intended meaning. Do not rename concepts merely to adopt this glossary.
+Use the project's terms, such as service, component, API, or boundary, when they carry the intended meaning.
 
 ## Evaluate the interface
 
@@ -24,17 +24,17 @@ Use the project's terms such as service, component, API, or boundary when they c
 - Move internal coordination behind the interface when callers should not own it.
 - Include errors, side effects, and required sequencing when judging interface complexity.
 - Use the deletion test: if removing the module duplicates its hidden logic across callers, it earns its place.
-- Do not use implementation line count as a depth score.
+- Judge depth by comparing what callers need to know before and after the change. Implementation line count cannot measure that difference.
 
 Information hiding does not require multiple implementations. A single implementation may justify a package or module through ownership, invariants, or reuse.
 
-A polymorphic seam needs a concrete reason: runtime variation, an external dependency, a required test substitute, or an established architectural boundary. Do not invent a second adapter solely to justify an interface.
+A polymorphic seam needs a concrete reason: runtime variation, an external dependency, a required test substitute, or an established architectural boundary. Identify the actual need before adding another adapter.
 
 ## Test the behavior
 
 Use the lowest public interface that proves the contract without hiding integration risk. Use internal tests for otherwise unobservable invariants. Avoid assertions about incidental implementation details.
 
-Substitute dependencies only where the test needs control. Do not mock the module under test.
+Exercise the real module. Substitute a dependency only where the test needs control.
 
 ## Do not
 

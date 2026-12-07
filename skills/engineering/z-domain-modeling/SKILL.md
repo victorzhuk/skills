@@ -15,7 +15,7 @@ description: "Define domain terms, bounded contexts, aggregate boundaries, and i
 
 ## Define boundaries
 
-Group state that must satisfy an invariant in one transaction. Identify the aggregate root responsible for maintaining that invariant.
+Group state in one transaction when separate updates could violate an invariant. Identify the aggregate root responsible for maintaining that invariant.
 Translate concepts explicitly when crossing contexts. Use an adapter for external formats, database rows, or generated transport types.
 Record the decision, alternatives, and reason for significant boundaries. Use the project's spec, decision table, or ADR convention.
 

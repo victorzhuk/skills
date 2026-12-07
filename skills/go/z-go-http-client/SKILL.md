@@ -38,7 +38,7 @@ client := &http.Client{Timeout: 10 * time.Second}
 
 ## Restrict outbound destinations
 
-For a fixed dependency, keep the base URL in trusted configuration. Do not let user or model input replace its scheme, authority, or port.
+For a fixed dependency, take the base URL from trusted configuration. Verify that changing user or model input cannot change the scheme, authority, or port.
 
 For URL-fetching features, apply an explicit destination policy before connecting:
 

@@ -49,7 +49,7 @@ func TestScenarioSuite(t *testing.T) {
 
 Labels: `p0` (critical), `p1` (important), `p2` (lower impact). Keep cost and infrastructure labels separate from risk.
 Filter a single Ginkgo suite package from its directory with `timeout 5m go test -p 2 -parallel 4 -timeout 4m . -ginkgo.label-filter=p0`.
-Follow existing build tags and Make/Task targets. Required acceptance suites must run in the acceptance gate even when ordinary tests exclude them.
+Follow existing build tags and Make/Task targets. Include required suites even when ordinary tests exclude them. Fail the acceptance gate unless the runner succeeds and every preselected required scenario ran and passed. Compare expected scenarios with the [scenario report](references/report-artifacts.md#gates); a suite name alone does not establish execution.
 
 Use behavior names such as “shows zero runtimes” for both Ginkgo assertions and Gherkin steps.
 

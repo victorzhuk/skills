@@ -28,7 +28,7 @@ networks:
 
 Set the restart policy to match operator intent. `unless-stopped` preserves a deliberate stop across daemon restart.
 Pin a release tag or immutable digest. Inspect the effective CPU and memory limits on the running container.
-Keep private services on project-scoped networks. The healthcheck executable must exist in the image.
+Keep private services on project-scoped networks. Verify that the healthcheck executable is available in the built image.
 
 For a native daemon, configure a systemd service.
 

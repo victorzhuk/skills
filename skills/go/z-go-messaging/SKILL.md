@@ -138,7 +138,7 @@ On shutdown, stop fetching new messages. Drain current handlers within the shutd
 
 ## Poison messages
 
-Bound retries with backoff, then dead-letter — never loop forever on a message that can't be processed:
+Bound retries with backoff. After the final failed attempt, apply the broker's dead-letter policy.
 
 | Broker | Native support | Pattern |
 |---|---|---|

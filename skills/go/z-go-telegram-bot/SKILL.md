@@ -20,7 +20,7 @@ func NewBot(token string, client *http.Client) *Bot {
 }
 ```
 
-Telegram puts the token in the URL path. Remove the URL from transport and request-construction error messages. Preserve the cause for `errors.Is` and `errors.As`. Do not log the wrapped cause. `URL.Redacted` only masks userinfo passwords.
+Telegram puts the token in the URL path. Remove the URL from transport and request-construction error messages. Preserve the cause for `errors.Is` and `errors.As`. Log only the sanitized error and keep the wrapped cause out of logs. `URL.Redacted` only masks userinfo passwords.
 
 ```go
 type transportError struct {
@@ -166,7 +166,7 @@ Check the bot configuration when the service starts.
 
 ## MarkdownV2 escaping
 
-MarkdownV2 reserves these characters — all must be backslash-escaped outside
+Backslash-escape each reserved MarkdownV2 character outside
 formatting contexts:
 
 ```

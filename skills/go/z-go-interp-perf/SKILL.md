@@ -11,7 +11,7 @@ Profile a representative program before changing its bytecode or execution model
 
 - Measure clocks, cancellation checks, atomics, locks, and interface conversions per instruction.
 - If polling dominates, batch checks within an instruction budget. Test cancellation latency on loops, host calls, and short programs.
-- Preserve the original deadline. A delayed poll must not start a new timeout period.
+- Advance a test clock past the original deadline between polls. Require the first subsequent poll to report timeout without starting a new interval.
 - Settle metering charges at poll boundaries, host calls, and exit. Enforce the original resource limits.
 - Inspect callers of `atomic.Int32.Add` with `go tool pprof -peek 'Int32.*Add'`. Read locks can produce these samples.
 - Before removing runtime checks, check each jump, handler, slot, constant, and fall-through path when loading a chunk.

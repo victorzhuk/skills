@@ -16,7 +16,7 @@ Select the dialect and validator before writing constraints. Test which data the
 - Preserve older dialect keywords where required, including Draft 4 `id` and Draft 7 `definitions`.
 - Resolve relative `$ref` values against the applicable base URI. Verify every reference resolves in the deployed environment.
 - Distinguish standalone JSON Schema from a host specification's dialect, including OpenAPI Schema Objects.
-- OpenAPI 3.1 uses a dialect based on Draft 2020-12. Do not assume OpenAPI 3.0 schemas have the same semantics.
+- Identify the OpenAPI version before selecting schema semantics. OpenAPI 3.1 uses a dialect based on Draft 2020-12. OpenAPI 3.0 uses different schema semantics.
 
 ## Express constraints deliberately
 
@@ -33,7 +33,7 @@ Select the dialect and validator before writing constraints. Test which data the
 | Homogeneous array | Use `items` with one schema. |
 | Tuple in Draft 2020-12 | Use `prefixItems`, then `items` for remaining elements. Specify length constraints separately. |
 
-Do not place `additionalProperties: false` inside a base schema and expect `allOf` to permit undeclared extensions.
+`additionalProperties: false` in a base schema rejects undeclared extensions even when another `allOf` branch declares them. Exercise an extended instance against the composed schema.
 Test conditional schemas when the discriminator is absent. Include `required` in `if` when its presence controls the branch.
 
 ## Control validator behavior
@@ -41,14 +41,14 @@ Test conditional schemas when the discriminator is absent. Include `required` in
 - Verify whether the validator enforces `format`. Draft 2020-12 separates format annotations from assertions.
 - Treat `default`, `examples`, and `description` as annotations, not automatic data mutation or validation rules.
 - Keep coercion, default insertion, and removal of unknown fields disabled unless the contract explicitly requires them.
-- Resolve external schemas from pinned local resources where possible. Do not fetch arbitrary untrusted `$ref` targets.
+- Prefer pinned local resources for external schemas. Check that resolving an untrusted `$ref` cannot initiate an arbitrary fetch.
 - Bound validation work for untrusted schemas and large inputs. Review regular expressions for excessive runtime.
 
 ## Evolve the contract
 
 - Name the compatibility direction: old data with a new reader, or new data with an old reader.
 - Assess added required fields, narrowed enums, stricter bounds, and changed unknown-field policies against that direction.
-- Test old and new fixtures with both relevant schema versions. Do not infer compatibility from a version label.
+- Test old and new fixtures against both schema versions. Include boundary values affected by changed constraints. Report which combinations pass; passing samples do not establish compatibility for all valid inputs.
 
 ## Do not
 

@@ -99,7 +99,7 @@ type (
 )
 ```
 
-Never use aliases to hide cross-layer imports that violate direction rules.
+Check import direction using the package path. A local alias leaves the dependency unchanged.
 
 ## Lifecycle
 

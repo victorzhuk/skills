@@ -17,7 +17,7 @@ Define the workload, decision rules, and recovery limits before measuring a rele
 ## Evaluate measurements
 
 - Measure the runner's noise floor. Compare matched workloads and interleave baseline and candidate runs.
-- Evaluate latency, allocations, and bytes separately. An inconclusive latency result must not suppress an allocation regression.
+- Evaluate latency, allocations, and bytes separately. When allocations exceed an enforced regression limit, require a regression verdict and a nonzero gate exit, even with inconclusive latency.
 - Use one-sided regression limits with the correct direction for each metric. Reserve two-sided limits for expected equivalence.
 - Apply a required improvement to the initial adoption decision. Subsequent releases use the agreed regression limit.
 - Limit absolute exceptions to the metric they cover. Record the evidence for each allowance.

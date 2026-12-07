@@ -11,7 +11,7 @@ Omit irrelevant authorship and process commentary from every artifact.
 
 - Preserve tool and model names when they identify the subject or an integration contract.
 - Preserve required attribution, licenses, provenance, and generated-file markers.
-- Never cite an internal rule name, prompt, or instruction you're following inside the artifact itself — the artifact should stand on its own.
+- Remove internal rule names, prompts, and instructions cited as justification. Give readers the reason that applies to the artifact.
 - Use real tracker IDs when a plan or decision record needs traceability.
 - Include verification commands when a diagnostic report needs them. Add a debug appendix only when the audience requests it.
 

@@ -95,7 +95,7 @@ type conn struct {
 func (c *conn) IsConnected() bool { return c.isConnected }
 ```
 
-Do not rename a clear boolean merely to add a prefix.
+Keep an existing boolean name when its meaning is clear without a prefix.
 
 ## Getters
 

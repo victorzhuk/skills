@@ -51,7 +51,7 @@ const profile = profileSchema.parse(await response.json())
 
 Use Zod when its integrations fit the project. Consider Valibot when a measured bundle budget requires an alternative. Compare the installed versions and the schemas the application ships.
 
-Throw an `Error` for unexpected failures. Preserve the original error with `cause` when adding context. Use a discriminated union for domain results the caller must handle.
+Throw an `Error` for unexpected failures. Preserve the original error with `cause` when adding context. Use a discriminated union when callers need to distinguish domain outcomes.
 
 ```ts
 type SubmitResult =

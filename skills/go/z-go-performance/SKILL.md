@@ -185,7 +185,7 @@ Precompile regexps at init, precompute lookup tables, cache parsed config. For p
 
 ## Do not
 
-- Optimize without profiling — measure first, always.
+- Optimize without profiling the workload first.
 - Write a heap, boxing, or layout claim into a proposal without running the one command that settles it.
 - Change more than one thing between benchmark runs — you won't know what helped.
 - Accept `~` benchstat rows as evidence of improvement.

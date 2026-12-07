@@ -126,19 +126,17 @@ Add stricter checks when they detect relevant defects and the project can mainta
 ## nolint directives
 
 ```go
-// Good — specific linter + reason
-//nolint:errcheck // fire-and-forget: logger.Sync error is not actionable
-_ = logger.Sync()
+// Named suppression with a reason.
+logger.Sync() //nolint:errcheck // best-effort flush during shutdown
 
-// Bad — bare suppression, no reason
-//nolint
-_ = logger.Sync()
+// Bare suppression without a reason.
+logger.Sync() //nolint
 ```
 
-Rules enforced by `nolintlint`:
-- Always name the linter: `//nolint:errcheck`, not `//nolint`
-- Always include a justification after `//`
-- Never suppress `gosec`, `bodyclose`, `sqlclosecheck` without a documented reason
+Configure `nolintlint` and review each suppression.
+- Enable `require-specific` to flag bare directives such as `//nolint`.
+- Enable `require-explanation` to flag directives without a reason after `//`.
+- Review the stated reason for each `gosec`, `bodyclose`, or `sqlclosecheck` suppression. The linter checks for text. The reviewer judges whether it justifies the exception.
 
 ## Quick Reference
 
@@ -200,7 +198,6 @@ Report findings in the review scope. Apply fixes only when requested. Preserve c
 
 ## Do not
 
-- Use bare `//nolint` — always name the linter.
 - Suppress security linters (`gosec`, `bodyclose`, `sqlclosecheck`) without a written reason.
 - Run `golangci-lint` without a `.golangci.yml` — defaults change across versions.
 - Rely on auto-fix for security or error-handling findings — check each one.

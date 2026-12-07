@@ -18,7 +18,7 @@ Consult the [Dokploy CLI documentation](https://docs.dokploy.com/docs/core/cli) 
 
 ## Change a service
 
-- Match the requested operation to the existing resource. An update must target the existing resource ID.
+- Submit an update only if its target ID matches the nonempty ID read back for the requested resource. Stop on mismatch without sending the request.
 - Inspect required fields and response structure. Stop on an empty ID, failed command, or unexpected result.
 - Record the current source, image, and configuration for rollback.
 - Configure the intended build source or immutable image. Match the domain to the application's listening port.
