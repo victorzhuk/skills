@@ -14,9 +14,9 @@ Define caller-visible behavior in the OpenAPI contract before generating Go tran
 | Versioning | Path (`/v1`) | — pick once, org-wide |
 | Pagination | Keyset/cursor | Offset only for small bounded admin lists |
 | Idempotency | `Idempotency-Key` + server-side key store | required on every unsafe POST that creates or charges |
-| Errors | RFC 9457 `application/problem+json` | — one shared schema, always |
+| Errors | Preserve the API's error contract | Use a shared problem schema when adopting RFC 9457 |
 | Update semantics | `PATCH` = JSON Merge Patch (RFC 7396) | JSON Patch (RFC 6902) only for array-position ops or atomic `test` preconditions |
-| Concurrency | none (last-write-wins) | ETag/If-Match once lost updates are a real, reported problem |
+| Concurrency | Decide whether lost updates are acceptable | Require a strong ETag and If-Match when stale writes must fail |
 
 ## Versioning
 
@@ -124,4 +124,4 @@ responses:
 - Compare the new OpenAPI schema with the prior contract. Exercise an existing client.
 - Page across equal sort keys. Check the continuation and final cursor.
 - Test concurrent requests with one idempotency key. Cover a changed payload, rollback, unresolved external effect, and expired key.
-- Check problem types, status, patch semantics, and timestamp round trips. Exercise a stale conditional update when supported.
+- Check problem types, status, patch semantics, and timestamp round trips. For conditional updates, start two writers at the same version. Verify the stale write fails and the first value survives.

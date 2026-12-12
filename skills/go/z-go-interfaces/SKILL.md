@@ -42,6 +42,12 @@ var _ io.ReadWriter = (*MyBuffer)(nil)
 
 Place the assertion near the implementation. The package fails to build if the method set changes.
 
+## Check behavior across implementations
+
+Run the same consumer contract against each adapter. Cover missing records, cancellation and promised ordering.
+Reject a substitute that requires stronger inputs or weakens a promised result, even if its method set matches.
+See [Liskov and Wing on behavioral subtyping](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf).
+
 ## Type assertions & switches
 
 Use the comma-ok form when a value can have another dynamic type.

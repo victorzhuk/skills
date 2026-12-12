@@ -14,7 +14,7 @@ Delete a comment that restates what the next line does. Keep only comments that 
 - Preserve required public documentation, example-output markers, generated-file markers, and operator-facing contracts in configuration or migrations.
 - Ask about an existing comment only when its purpose requires a new decision.
 
-## Examples
+## Independent Go excerpts
 
 **Bad — restates the code:**
 
@@ -42,7 +42,7 @@ func GetUserByID(id string) (*User, error)
 **Good — earns its place:**
 
 ```go
-// Required by legacy API; remove after v2 migration
+// The legacy API needs this header until the v2 migration.
 resp.Header.Set("X-Legacy-Token", token)
 
 // Zero means unlimited per vendor contract

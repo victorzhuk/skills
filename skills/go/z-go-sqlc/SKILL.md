@@ -1,6 +1,6 @@
 ---
 name: z-go-sqlc
-description: "Generate Go database methods from SQL and schema files with sqlc. Use for sqlc.yaml, query annotations, static queries, and generated repository adapters. See [[z-go-database]] for runtime behavior."
+description: "Generate Go database methods from SQL and schema files with sqlc. Use for sqlc.yaml, query annotations, static queries, and generated repository adapters."
 ---
 
 # Go SQL with sqlc
@@ -62,11 +62,12 @@ Call the generated methods with a `pgx` connection or pool and the generated par
 
 ```go
 q := sqlc.New(pool)
-user, err := q.GetUser(ctx, id) // user is sqlc.User, err is real or nil
+user, err := q.GetUser(ctx, id)
 ```
 
 ## Fit with the repository layer
 
+Inspect the generated signature for partial projections. A query can return a dedicated row type.
 Keep generated query types within the database adapter when the domain has an independent contract.
 Use the project's existing package layout. Convert database rows to domain values at that boundary.
 Use the same schema source for the generator and database deployment.

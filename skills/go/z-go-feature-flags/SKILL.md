@@ -75,7 +75,7 @@ Return an empty variant for a disabled flag. An explicit `true` permits provider
 
 ### Env kill-switch convention
 
-Derive the key from the flag string — `FLAG_<UPPER_SNAKE>_ENABLED`:
+Prefix the uppercase flag name with `FLAG_`. Preserve an existing `_ENABLED` suffix exactly once.
 
 ```
 flag:    "new_checkout_enabled"

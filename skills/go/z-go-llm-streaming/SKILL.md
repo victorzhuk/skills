@@ -181,7 +181,7 @@ Use bounded feature labels only when the product needs separate cost or latency 
 
 ```sh
 # confirm named SSE events and per-chunk flushing
-curl -N -H "Accept: text/event-stream" http://localhost:8080/api/v1/chat/stream
+curl --max-time 60 -N -H "Accept: text/event-stream" http://localhost:8080/api/v1/chat/stream
 # expected: interleaved  event: token\ndata: {...}\n\n  blocks, terminated by an
 # event: answer  or  event: error  block
 
@@ -190,4 +190,5 @@ curl -N -H "Accept: text/event-stream" http://localhost:8080/api/v1/chat/stream
 # and the LLM API request should close promptly
 ```
 
+Interrupt a stream after a token and a completed tool call. Verify recovery duplicates neither the output nor the external action.
 Test forged roles/history, unauthorized conversation access, malformed event names, failed writes/flushes, slow clients, and exhausted limits across retries/fallbacks. Include split-chunk Markdown injection and malicious retrieved/tool content. Assert that protected actions and outbound requests remain denied, rather than grading only the model's refusal text.

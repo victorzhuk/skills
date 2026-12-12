@@ -62,8 +62,8 @@ type SubmitResult =
 Narrow variants before using their fields. Use a `never` check in an exhaustive branch.
 
 ```ts
-function assertNever(x: never): never {
-  throw new Error(`unhandled case: ${JSON.stringify(x)}`)
+function assertNever(_value: never): never {
+  throw new Error("Unhandled result variant")
 }
 ```
 

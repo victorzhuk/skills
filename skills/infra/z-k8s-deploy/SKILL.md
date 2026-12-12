@@ -87,9 +87,14 @@ Check runtime support before relying on a shared process namespace.
 Run these examples against the intended namespace, release, and cluster. Preserve both pipeline and command exit codes.
 For `kubectl diff`, exit 1 means differences and a higher code indicates an error.
 
+Use a fresh private output path for the rendered manifest. Remove it after reviewing the diff.
+Stop on render failure before interpreting any diff status.
+
 ```sh
-helm lint ./chart
-helm template ./chart | kubeconform -summary -
-helm template ./chart | kubectl diff -f -
-kubectl rollout status deployment/app --timeout=5m
+helm lint ./chart || exit 1
+helm template app ./chart > "${RENDERED:?set a private manifest path}" || exit 1
+kubeconform -summary "$RENDERED" || exit 1
+kubectl diff -f "$RENDERED"
 ```
+
+Check rollout status separately after the approved deployment.

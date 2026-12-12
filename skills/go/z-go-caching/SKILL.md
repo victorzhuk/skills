@@ -1,6 +1,6 @@
 ---
 name: z-go-caching
-description: "Design Redis caches and rate limiters in Go. Use for cache-aside reads, invalidation, TTL jitter, singleflight, atomic counters, and token buckets. See [[z-go-database]] for authoritative storage."
+description: "Design Redis caches and rate limiters in Go. Use for cache-aside reads, invalidation, TTL jitter, singleflight, atomic counters, and token buckets."
 ---
 
 # Go caching
@@ -56,7 +56,7 @@ func (s *Store) GetPlan(ctx context.Context, id string) (*Plan, error) {
 
 Use the cached value only after a successful read and decode. See [[z-go-database]] for the repository fallback.
 
-### Write-side invalidation: delete, never update-in-place
+### Invalidate cache-aside entries after commit
 
 ```go
 func (s *Store) UpdatePlan(ctx context.Context, p *Plan) error {
@@ -76,7 +76,7 @@ An older read can populate a stale value after invalidation. Failed invalidation
 
 Test that race against the permitted staleness window. For stronger guarantees, use a version check or bypass the cache.
 
-### TTL always, jittered
+### Bound TTL jitter
 
 ```go
 func ttlWithJitter(base time.Duration) time.Duration {
@@ -94,6 +94,8 @@ func ttlWithJitter(base time.Duration) time.Duration {
 `rand.Int64N` comes from `math/rand/v2` (Go 1.22+). Reject invalid TTLs during startup.
 
 Use a finite TTL. Add jitter when many keys could expire together.
+Positive jitter here adds up to 10% to the base TTL. Include the delay between the source read and cache write.
+Test a delayed stale refill against the maximum allowed age. Use versioned writes when TTL alone cannot enforce that limit.
 
 ## Stampede protection
 

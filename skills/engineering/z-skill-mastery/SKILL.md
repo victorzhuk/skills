@@ -45,9 +45,11 @@ A matching hash identifies reviewed content. A scan detects only the patterns it
 ## Checks
 
 - Check frontmatter, trigger phrases, local links, and catalog registration.
-- Try a representative request and a nearby request outside the skill's scope. Check which skill each request selects.
+- Test selection with realistic [positive requests and near misses](https://agentskills.io/skill-creation/optimizing-descriptions). Include requests without a skill or author name.
+- Separate a search hit from actual selection. Record unrelated selections, missed tasks and useful secondary skills.
 - Exercise the procedure on a real task. Check its expected result and a relevant failure case.
-- Compare skill revisions with matched inputs, model, tool settings, and surrounding instructions. Record each revision, outcome, and unwanted behavior.
+- Compare [output quality](https://agentskills.io/skill-creation/evaluating-skills) with the previous version and with no skill. Match inputs, model, tools and instructions.
+- Reserve unseen cases for confirmation. Repeat noisy comparisons and record correctness, unwanted actions, loaded text, calls and duration.
 - Treat missing or ambiguous evidence as inconclusive. A read records exposure. It cannot establish improvement or justify retirement.
 
 Use [examples](references/example-skills.md) for authoring patterns and [anti-patterns](references/anti-patterns.md) for reviews.

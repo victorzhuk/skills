@@ -47,7 +47,7 @@ Acknowledge a message after its effect commits. See [[z-go-database]] for rollba
 
 Commit the business write and the outbox insert in the same database transaction. A broker cannot roll back a publication with that transaction.
 
-1. Store the domain change and an unpublished event with its type, payload, headers, and creation time.
+1. Store the domain change and an unpublished event with its own stable ID, topic, payload and creation time.
 2. After commit, the relay publishes the event and marks its row as published.
 3. On restart, retry unpublished rows. A crash after publication can produce a duplicate. Use an idempotent consumer.
 
@@ -65,7 +65,7 @@ if _, err := tx.Exec(ctx,
 }
 if _, err := tx.Exec(ctx,
     `INSERT INTO outbox (id, topic, payload, created_at) VALUES ($1, $2, $3, now())`,
-    order.ID, "orders.created", payload); err != nil {
+    eventID, "orders.created", payload); err != nil {
     return fmt.Errorf("insert outbox row: %w", err)
 }
 return tx.Commit(ctx)
@@ -110,7 +110,7 @@ if err := rows.Err(); err != nil {
 }
 
 for _, r := range batch {
-    if err := producer.Publish(ctx, r.topic, r.payload); err != nil {
+    if err := producer.Publish(ctx, r.topic, r.id, r.payload); err != nil {
         return fmt.Errorf("publish outbox row %d: %w", r.id, err)
     }
     if _, err := tx.Exec(ctx,
@@ -120,6 +120,9 @@ for _, r := range batch {
 }
 return tx.Commit(ctx)
 ```
+
+The publisher must carry the stored event ID in the message envelope or headers on every attempt.
+Scope deduplication to the source when IDs are only unique within a source. Keep the aggregate key separate from event identity.
 
 The relay retains its connection and row locks during the broker calls. Bound publish time and batch size against database capacity.
 If lock duration is excessive, design a recoverable claim or lease before releasing the transaction.
@@ -153,6 +156,12 @@ Bound retries with backoff. After the final failed attempt, apply the broker's d
 | Kafka | The configured partitioner maps keyed messages to partitions | Ordering applies within each partition |
 | RabbitMQ | A binding routes a message to one or more queues | Multiple workers can complete out of order |
 | NATS | Subjects select subscriptions and streams | Check the specific consumer’s delivery and ordering settings |
+
+Identify which transitions must precede others. Wall-clock order alone cannot establish causality across workers.
+Concurrent relays using `SKIP LOCKED` can publish later events first, even with `ORDER BY`.
+For strict per-order sequencing, serialize publication per key or enforce sequence numbers at the consumer.
+Test two events for one order under clock skew. Redeliver one and check both the order and effect count.
+See [Lamport on event ordering](https://lamport.azurewebsites.net/pubs/time-clocks.pdf).
 
 Changing the Kafka partition count can move a key to a different partition. Check historical ordering requirements before repartitioning.
 

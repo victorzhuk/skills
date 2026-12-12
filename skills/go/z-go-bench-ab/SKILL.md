@@ -55,14 +55,15 @@ Choose a metric that can distinguish the proposed mechanisms. Equal instruction 
 Run in the package that defines `BenchmarkAB`. Put test binaries in the project's binary directory.
 
 ```bash
-set -o pipefail
+set -eo pipefail
 mkdir -p bin
 timeout 15m go test -parallel 4 -p 2 -run '^$' -bench '^BenchmarkAB$' -count=1 -benchmem -timeout 10m . | tee raw.txt
-rg -o 'BenchmarkAB/rep=[0-9]+/arm=[a-z]+' raw.txt | head -20   # inspect order across repetitions
+rg -o 'BenchmarkAB/rep=[0-9]+/arm=[a-z]+' raw.txt | sed -n '1,20p'   # inspect order across repetitions
 benchstat -col /arm -ignore /rep raw.txt
 # contention pass, fixed count:
 timeout 15m go test -parallel 4 -p 2 -run '^$' -bench '^BenchmarkAB$/^rep=0$/^arm=new$' -benchtime=100x -mutexprofile=mu.out -o bin/bench.test -timeout 10m .
 go tool pprof -peek 'FunctionUnderTest' mu.out
 ```
 
+Stop on runner failure or missing arms. Verify a failed benchmark cannot reach the comparison step.
 Record the sample count, p-value, and detection floor for a negative result. See [[z-go-performance]] for optimization and [[z-go-perf-gate]] for release gates.

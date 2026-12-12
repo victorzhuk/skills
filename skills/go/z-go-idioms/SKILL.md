@@ -1,6 +1,6 @@
 ---
 name: z-go-idioms
-description: "Select Go idioms for ownership, error returns, interfaces, zero values, concurrency, and formatting. Use the linked Go skills for implementation details."
+description: "Review Go ports and mixed changes for idiomatic interfaces, error handling and ownership across goroutines. For a single issue, select the matching Go specialist."
 ---
 
 # Go Idioms
@@ -21,20 +21,12 @@ description: "Select Go idioms for ownership, error returns, interfaces, zero va
 | Speculative abstraction | [[z-no-over-engineering]] |
 | Doc comments | [[z-go-documentation]] |
 
-## Design rules
+## Review a mixed change
 
-- Return concrete types when callers need their methods. Accept a small interface for the operations a caller uses. Preserve shared protocol contracts.
-- Design for a usable zero value when possible. `bytes.Buffer` and `sync.Mutex` work without constructors.
-- Search the standard library before importing a dependency. Weigh a small helper against future maintenance.
-- Channels copy values. A sender can still hold a pointer to shared storage. Define ownership or synchronize access.
-- Return errors for expected failures. Let the boundary that handles a failure decide whether to log it.
-- Use panic for a broken invariant only when the operation cannot continue safely.
-- Use an explicit type, interface, or constraint when its operations matter. Use `any` for truly unrestricted values.
-- Use a named field unless callers need promoted methods. Embedding provides composition without virtual dispatch.
-- Pass dependencies explicitly. Shared mutable state needs synchronization and can prevent parallel tests.
-- Add a type parameter when callers need the same algorithm over different types. Keep the constraint as narrow as the operations require.
-- Give each goroutine a termination condition and an owner that can wait for it.
-- Prefer a direct expression or type switch when it is easier to review. Run `gofmt` for layout.
+Start with the behavior callers rely on. Select only the rows relevant to the change.
+Check zero values, shared mutable storage, error ownership and goroutine lifetime where they interact.
+For example, sending a slice copies its header. Establish who can mutate its backing array after the send.
+Use the specialist's verification steps for each affected contract.
 
 ## Common design choices
 

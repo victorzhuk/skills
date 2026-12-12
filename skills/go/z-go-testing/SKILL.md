@@ -159,8 +159,8 @@ Use the project wrapper or the caller's specified command. For standalone runs, 
 
 | Command | Purpose |
 |---|---|
-| `timeout 5m go test -parallel 4 -p 2 -timeout 2m ./...` | all tests |
-| `timeout 5m go test -parallel 4 -p 2 -timeout 2m -run TestName/subtest ./...` | specific subtest |
+| `timeout 5m go test -parallel 4 -p 2 -timeout 2m ./...` | tests selected by the current build settings |
+| `timeout 5m go test -parallel 4 -p 2 -timeout 2m -run TestName/subtest ./...` | matching subtests |
 | `timeout 5m go test -parallel 4 -p 2 -timeout 5m -race ./...` | detect races on exercised paths |
 | `timeout 5m go test -parallel 4 -p 2 -race -timeout 5m -count=1 ./...` | run without cached test results |
 | `timeout 15m go test -parallel 4 -p 2 -timeout 10m -tags=integration ./...` | integration build tag |
@@ -184,5 +184,8 @@ Use the project wrapper or the caller's specified command. For standalone runs, 
 ```sh
 timeout 5m go test -parallel 4 -p 2 -timeout 5m -race ./...
 ```
+
+For a required selection, inspect verbose or JSON results for the named test and its outcome.
+An empty match can exit successfully. Check build tags and short-mode exclusions before claiming integration coverage.
 
 When the caller supplies a verification command, run it as specified. Retain its package scope and race settings.

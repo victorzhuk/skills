@@ -14,17 +14,19 @@ Change one variable at a time. Repeat the measurement with equivalent inputs.
 ## Iteration cycle
 
 ```bash
-set -o pipefail
+set -eo pipefail
 timeout 5m go test -run='^$' -bench=BenchmarkFoo -benchmem -count=10 -cpu=2 -timeout 2m -p 2 -parallel 2 ./pkg/... | tee bench-before.txt
 # apply ONE change; these sequential runs are exploratory, not a causal A/B claim
 timeout 5m go test -run='^$' -bench=BenchmarkFoo -benchmem -count=10 -cpu=2 -timeout 2m -p 2 -parallel 2 ./pkg/... | tee bench-after.txt
 benchstat bench-before.txt bench-after.txt
 ```
 
+Stop before comparison on runner failure. Verify identical benchmark names and workloads in both files.
 Record workload and results. Sequential runs can reflect machine drift. Use [[z-go-bench-ab]] to attribute small differences. A nonsignificant result cannot establish equality.
 
 ## Check the premise first
 
+- **Garbage collection overhead.** Compare GC CPU time, allocation rate and live heap size over equal workloads. Use `alloc_space` to locate churn and `inuse_space` for retained bytes.
 - **Heap allocations.** Inspect escape diagnostics. Measure allocations on the actual benchmark path before adding a pool.
 - **Interface conversions.** Measure the concrete types and escape paths. A conversion can use static data, stack storage, or heap allocation.
 - **Struct layout.** Compare all variants with `unsafe.Sizeof` and `unsafe.Offsetof` on the target architecture.
@@ -51,7 +53,7 @@ func BenchmarkParse(b *testing.B) {
 | high GC%, OOM in container | GC pressure | GOMEMLIMIT, GOGC, reduce live set |
 | goroutines blocked on I/O | external wait | connection pools, streaming, batching |
 | same work repeated | redundant computation | singleflight, local cache, precompute |
-| O(n²) where O(n) exists | wrong algorithm | sort+binary search, map lookup |
+| Repeated linear membership scans | repeated work | compare expected O(n) total hash work for n lookups with O(n log n) sorting and searches |
 | mutex/block profile hot | lock contention | see [[z-go-concurrency]] |
 | DB time dominates traces | slow queries | see [[z-go-database]] |
 
@@ -64,12 +66,15 @@ out := make([]Result, 0, len(in))
 // sync.Pool for short-lived, frequently-allocated objects
 var bufPool = sync.Pool{New: func() any { return new(bytes.Buffer) }}
 
-func process(data []byte) string {
+func process(data []byte, maxPooledBytes int) string {
     buf := bufPool.Get().(*bytes.Buffer)
     buf.Reset()
-    defer bufPool.Put(buf)
     buf.Write(data)
-    return buf.String()
+    result := buf.String()
+    if buf.Cap() <= maxPooledBytes {
+        bufPool.Put(buf)
+    }
+    return result
 }
 ```
 
@@ -79,7 +84,8 @@ Escape analysis — check what escapes to heap:
 go build -gcflags="-m=2" ./pkg/... 2>&1 | rg "escapes to heap"
 ```
 
-Measure representative input sizes and retained results. Address-taking or a closure alone does not establish a heap allocation.
+Choose the retention cap from measured payload sizes and memory limits. Follow one oversized request with small requests.
+Check retained memory and allocations. Measure representative input sizes and retained results. Address-taking or a closure alone does not establish a heap allocation.
 
 ## Retained memory
 
@@ -194,10 +200,10 @@ Precompile regexps at init, precompute lookup tables, cache parsed config. For p
 ## Verification
 
 ```bash
-set -o pipefail
-timeout 5m go test -run='^$' -bench=. -benchmem -count=10 -cpu=2 -timeout 2m -p 2 -parallel 2 ./... | tee bench-after.txt
+set -eo pipefail
+timeout 5m go test -run='^$' -bench=BenchmarkFoo -benchmem -count=10 -cpu=2 -timeout 2m -p 2 -parallel 2 ./pkg/... | tee bench-after.txt
 benchstat bench-before.txt bench-after.txt
-go build -gcflags="-m=2" ./... 2>&1 | rg "escapes to heap"
+go build -gcflags="-m=2" ./... 2> escape.txt
 fieldalignment ./...
 ```
 

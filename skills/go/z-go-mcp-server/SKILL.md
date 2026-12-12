@@ -1,6 +1,6 @@
 ---
 name: z-go-mcp-server
-description: "Build a Go Model Context Protocol server. Use for SDK selection, stdio or HTTP transports, tool schemas, authorization, errors, and client tests. See [[z-go-llm-streaming]] for LLM clients."
+description: "Build a Go Model Context Protocol server. Use for SDK selection, stdio or HTTP transports, tool schemas, authorization, errors, and client tests."
 ---
 
 # Go MCP server
@@ -65,17 +65,18 @@ The model is the caller. Design tools it can pick correctly and recover from whe
 type SearchParams struct {
 	City    string `json:"city" jsonschema:"IATA city code, e.g. LON"`
 	Checkin string `json:"checkin" jsonschema:"date in YYYY-MM-DD"`
-	Limit   int    `json:"limit,omitempty" jsonschema:"max results from 1 to 100, default 20"`
+	Limit   *int   `json:"limit,omitempty" jsonschema:"max results from 1 to 100, default 20"`
 }
 
 mcp.AddTool(server, &mcp.Tool{
 	Name:        "excursions_search",
 	Description: "Search bookable excursions for a city and date, paginated.",
 }, func(ctx context.Context, req *mcp.CallToolRequest, in SearchParams) (*mcp.CallToolResult, SearchResult, error) {
-	if in.Limit == 0 {
-		in.Limit = 20
+	limit := 20
+	if in.Limit != nil {
+		limit = *in.Limit
 	}
-	if in.Limit < 1 || in.Limit > 100 {
+	if limit < 1 || limit > 100 {
 		return nil, SearchResult{}, errors.New("limit must be between 1 and 100")
 	}
 	...
@@ -83,7 +84,8 @@ mcp.AddTool(server, &mcp.Tool{
 ```
 
 Use `json` tags for field names. Use `jsonschema` tags for descriptions.
-Enforce limits and resource ownership in the handler. Pass the normalized limit to the query. Check both schema and runtime behavior.
+Enforce limits and resource ownership in the handler. Pass `limit` to the query. Test omission (20), both endpoints (1 and 100), zero and 101.
+A nil pointer defaults to 20. If the schema forbids null, verify rejection before mapping the input to Go.
 
 Register tools before serving requests. Test discovery for each supported revision. Older clients can derive capabilities during initialization.
 
@@ -106,7 +108,7 @@ Use `mcp.AddTool` for ordinary tool errors. Return a safe error code and a recov
 
 ## Testing
 
-Skip subprocess plumbing — connect a client and server over an in-memory pipe and drive real tool calls:
+Use a valid fixture date for `checkinDate`. Connect the client and server in memory and exercise the registered tool.
 
 ```go
 ct, st := mcp.NewInMemoryTransports()
@@ -122,7 +124,7 @@ require.NoError(t, err)
 defer session.Close()
 result, err := session.CallTool(ctx, &mcp.CallToolParams{
 	Name:      "excursions_search",
-	Arguments: map[string]any{"city": "LON"},
+	Arguments: map[string]any{"city": "LON", "checkin": checkinDate},
 })
 ```
 
@@ -134,7 +136,7 @@ Use the in-memory client for handler tests. Reserve JSON-RPC frame fixtures for 
 
 - Ship a tool whose only documentation is its name — the model has nothing else to pick with.
 - Duplicate each REST or gRPC endpoint as a tool. Expose the operations the workflow needs.
-- Return a bad-input failure through the raw `ToolHandler` protocol-error path — the model reads a protocol error as unfixable and gives up instead of retrying.
+- Assume a client retries a particular error. Verify the error channel and observed client behavior.
 - Write anything but JSON-RPC frames to stdout in a stdio server, including via a dependency's default logger.
 - Build a new server on the 2024-11-05 SSE-only transport.
 - Expose a remote server before implementing the selected protocol/client authentication contract and per-tool authorization. Keep local stdio setup scoped to the user who started the process.

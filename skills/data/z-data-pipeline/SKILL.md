@@ -1,6 +1,6 @@
 ---
 name: z-data-pipeline
-description: "Design and check analytics batch loads. Use for replay, backfill, late events, watermarks, freshness checks, or inconsistent metrics. See [[z-go-clickhouse]] for engine details."
+description: "Design and check analytics batch loads. Use for replay, backfill, late events, watermarks, freshness checks, or inconsistent metrics."
 ---
 
 # Analytics batch loads
@@ -19,6 +19,9 @@ Account for source updates and deletions when they affect the metric.
 4. Record event time and ingestion time. Assign late events to the reporting interval defined by the metric.
 5. Backfill the affected range. Keep the batch unpublished until the quality checks pass.
 6. Publish each metric from one shared view, table, or query. Keep filters such as paid status consistent across dashboards.
+
+Advance the watermark with publication or make incomplete publication recoverable.
+Interrupt a late batch between publication and checkpointing. Replay it twice and compare the metric and watermark against one complete run.
 
 ## Check the batch
 

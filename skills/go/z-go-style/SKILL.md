@@ -166,13 +166,13 @@ func (r *Handler) CreateOrder(
 
 Naked returns only in very short functions (≤3 lines).
 
-Pass small types (`string`, `int`, `bool`, `time.Time`) by value. Pointer when mutating, nil is meaningful, or struct > ~128 bytes.
+Pass small types (`string`, `int`, `bool`, `time.Time`) by value. Use a pointer for shared mutation, meaningful nil or measured copy costs.
 
-Never pass a pointer to an interface:
+Pass an interface value for method calls. Use a pointer only when the caller needs its interface value replaced.
 
 ```go
 func process(r io.Reader) { ... }   // good
-func process(r *io.Reader) { ... }  // almost never right
+func replace(dst *io.Reader, src io.Reader) { *dst = src }
 ```
 
 ### Printf helpers
@@ -203,7 +203,6 @@ Export names that callers need. Reserve dot imports for conventions that require
 - Preallocate speculatively (`make([]T, 0, 1000)` when common case is 10 items).
 - Add `else` after a returning `if`.
 - Extract a boolean only to meet an operand-count rule. Keep the domain decision readable.
-- Pass pointer to interface.
 - Return an interface from a constructor without a concrete caller need. Prefer concrete types. See exceptions in [[z-go-interfaces]].
 - Shadow built-in identifiers.
 - Add `/* name */` comments to clarify params — fix the type instead.

@@ -169,7 +169,10 @@ Inspect the final image's UID, assets, and libraries. Keep a debug artifact when
 
 ```sh
 DOCKER_BUILDKIT=1 docker build -t app:local .
-docker run --rm app:local  # exits/serves without a missing-cert or missing-tzdata error
 docker inspect app:local --format '{{.Config.User}}'   # 65532:65532, not root/empty
-docker history app:local --no-trunc | head             # deps layer cached, no shell/package manager baked in
+docker history app:local
 ```
+
+Compare cold and repeated build logs for cache hits. Inspect the final filesystem separately for expected files and unwanted executables.
+Start the image with a bounded test harness. Exercise a real route and any required TLS or time zone behavior.
+Stop the owned container on success, failure and timeout.

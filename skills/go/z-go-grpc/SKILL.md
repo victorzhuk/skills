@@ -47,73 +47,18 @@ See [binary compatibility](https://protobuf.dev/programming-guides/proto3/#binar
 | New RPC | Deploy server support before clients call it, or handle `UNIMPLEMENTED` |
 | Backward-incompatible request/response reshape | New message type (`CreateOrderV2Request`) or a new versioned RPC — never mutate an existing message's wire shape |
 
-## buf toolchain
+## Buf toolchain
 
-`buf.yaml` (v2) declares the module and the lint/breaking policy:
-
-```yaml
-version: v2
-modules:
-  - path: proto
-lint:
-  use:
-    - STANDARD
-breaking:
-  use:
-    - FILE
-```
-
-Use `STANDARD` for Buf's default lint rules. Select the breaking category from the public contract. `FILE` and `PACKAGE` protect generated source at different scopes. `WIRE_JSON` and `WIRE` cover encoding compatibility. See [Buf breaking rules](https://buf.build/docs/breaking/rules/).
-
-`buf.gen.yaml` (v2) wires plugins under `local:` — a plain `$PATH` lookup for a
-`protoc-gen-*` binary. Pin the installed plugin version the same way in dev and
-CI (a pinned `go install pkg@version`, not a floating `@latest`), same discipline
-as any other codegen dependency:
-
-```yaml
-version: v2
-clean: true
-plugins:
-  - local: protoc-gen-go
-    out: gen/go
-    opt: paths=source_relative
-  - local: protoc-gen-go-grpc
-    out: gen/go
-    opt: paths=source_relative
-inputs:
-  - directory: proto
-```
-
-`remote:` swaps that `$PATH` lookup for a BSR-hosted plugin, pinned by tag
-instead of `go install`:
-
-```yaml
-version: v2
-clean: true
-plugins:
-  - remote: buf.build/protocolbuffers/go:v1.36.11
-    out: gen/go
-    opt: paths=source_relative
-inputs:
-  - directory: proto
-```
-
-Use a remote plugin when the build must run without a local plugin executable. Generation then depends on the Buf Schema Registry.
-
-CI gate — lint every push, breaking-check every PR against the target branch:
-
-```sh
-buf lint
-buf breaking --against '.git#branch=master'
-```
-
-`bufbuild/buf-action` runs build+lint+format+breaking in one GitHub Actions job and
-annotates the PR — prefer it over the older split `buf-lint-action`/`buf-breaking-action`.
+Use the project's pinned plugins and compatibility baseline. Match the breaking check to supported wire formats and generated clients.
+See [Buf configuration](references/buf.md) for local and remote generation examples.
 
 ## Deadline propagation
 
 Set a deadline on the client context. gRPC sends the remaining timeout. Pass the handler context to downstream RPCs and database calls. A new background context discards the request deadline and trace.
 See [[z-go-context]] for deadline and value propagation. For a streaming RPC, use `stream.Context()` throughout the send or receive loop.
+
+Check service configuration, interceptors, clients and proxies for overlapping retry policies.
+Count downstream attempts under one deadline and confirm that replay is safe. See [[z-go-http-client]] for the shared retry budget.
 
 ## Error model
 
@@ -236,24 +181,8 @@ Use a batch unary call when the caller must retry the entire operation. A stream
 
 ## Keepalive and connection tuning
 
-Library defaults, almost never worth touching:
-
-| Setting | Client default | Server default |
-|---|---|---|
-| Ping interval (`Time`) | disabled — pings never sent | 2h |
-| Ping timeout (`Timeout`) | 20s with client pings | 20s |
-| `EnforcementPolicy.MinTime` | — | 5m |
-
-Touch these only for a specific, already-observed problem:
-
-- A cloud load balancer or NAT kills idle connections before gRPC's own keepalive
-  fires — lower the client's `Time` below that idle timeout.
-- A streaming-heavy client legitimately needs faster pings than the server allows.
-
-If you lower the client's ping interval, lower the server's `EnforcementPolicy.MinTime`
-to match. Skip that and the server tears the connection down with
-`GOAWAY ENHANCE_YOUR_CALM`, which shows up days later as an unexplained connection
-drop, not as a keepalive misconfiguration.
+Keep defaults until you identify an idle timeout or a ping policy mismatch. Coordinate client, server and intermediary settings.
+See [keepalive checks](references/keepalive.md) before changing intervals.
 
 ## grpc-go vs connectrpc
 

@@ -90,6 +90,8 @@ concurrency:
 Share the concurrency group across workflows that deploy the same target.
 Protect a running production deployment from cancellation. Under the default policy, a newer pending job can replace an older pending job.
 Check queue settings if every deployment must run.
+In a test environment, submit three distinct revisions while the first deployment runs. Record which revisions execute.
+Confirm the final digest and verify that recovery selects the previous working artifact.
 
 ## Check deployment and recovery
 

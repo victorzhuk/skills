@@ -32,28 +32,17 @@ timeout 2m axe https://example.com
 | Headings list | VO + U, then arrows | H / Shift + H |
 | Links list | VO + U | K / Shift + K |
 
-## Common issues by impact
+## Triage by user impact
 
-### Critical (fix immediately)
-1. Missing form labels
-2. Missing image alt text
-3. Insufficient color contrast
-4. Keyboard traps
-5. No focus indicators
+Identify the affected user, task, state and applicable criterion. Record whether another accessible path exists.
+Set severity from the consequences and frequency of the barrier.
 
-### Serious (fix before launch)
-1. Missing page language
-2. Missing heading structure
-3. Non-descriptive link text
-4. Auto-playing media
-5. Missing skip links
+- A keyboard trap that prevents checkout blocks the task. Reproduce it and test escape and focus restoration.
+- Check the accessible name of an icon button. A decorative icon inside an already named button needs no separate label.
+- Check text contrast against the actual background and applicable threshold. Record the affected state and ratio.
+- Check whether a user can bypass repeated navigation using the available mechanisms.
 
-### Moderate (fix soon)
-1. Missing ARIA labels on icons
-2. Inconsistent navigation
-3. Missing error identification
-4. Timing without controls
-5. Missing landmark regions
+Use [[z-accessibility]] for conformance criteria and exceptions. Retest the complete journey after each fix.
 
 ## References
 

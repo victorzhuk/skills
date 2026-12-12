@@ -179,9 +179,11 @@ func TestMain(m *testing.M) {
 
 ```sh
 timeout 5m go test -race -timeout 2m -p 2 -parallel 2 ./...
-runtime.NumGoroutine()           # runtime count
-curl http://localhost:6060/debug/pprof/goroutine?debug=2  # stack dump
+curl -fsS --max-time 10 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2'
 ```
+
+Sample `runtime.NumGoroutine()` in Go under equivalent load before and after the operation.
+Use only an authorized private listener. See [[z-go-troubleshooting]] for setup.
 
 ## Checks
 

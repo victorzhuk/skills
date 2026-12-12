@@ -26,6 +26,8 @@ Model- or user-reachable via skill name and trigger phrasing.
 - **[z-npm-publish](./z-npm-publish/SKILL.md)** — Publish npm packages through GitHub Actions with trusted publishing and OIDC.
 - **[z-obsidian-cli](./z-obsidian-cli/SKILL.md)** — Resolve the vault before reading, searching, or writing Obsidian notes.
 - **[z-open-graph](./z-open-graph/SKILL.md)** — Implement Open Graph metadata for shared-link previews.
+- **[z-pike-programming-rules](./z-pike-programming-rules/SKILL.md)** — Review proposed optimizations against bottlenecks, input sizes, and data invariants.
+- **[z-resource-saturation](./z-resource-saturation/SKILL.md)** — Diagnose stalls and throughput limits using resource utilization, saturation, and errors.
 - **[z-schema-org](./z-schema-org/SKILL.md)** — Describe web entities with Schema.org and check eligibility for the target consumer.
 - **[z-security-hardening](./z-security-hardening/SKILL.md)** — Review authorization, secrets, retrieval, and tool execution at trust boundaries.
 - **[z-session-handoff](./z-session-handoff/SKILL.md)** — Prepare a session handoff with the goal, verified state, decisions, evidence, and next action.

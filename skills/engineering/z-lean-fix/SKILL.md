@@ -9,7 +9,7 @@ description: "Fix a defect or review finding at its known cause. Preserve unrela
 
 1. Identify the requested findings and severities. List any excluded severities in the result.
 2. Trace affected callers to the first site that violates the contract. Several callers can share the same defect.
-3. Build the branch and inspect dependencies, protocol definitions, and generated files. Distinguish a pre-existing failure from the requested defect.
+3. Choose evidence for the affected artifact. Parse a broken example directly. Build when relevant or required. Separate pre-existing failures.
 4. Search the project for an existing encoder, selector, mapper, or helper that handles the same case.
 
 ## Choose the smallest complete change

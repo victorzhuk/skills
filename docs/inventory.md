@@ -1,5 +1,15 @@
 # z-* Skill Inventory
 
+## Resource saturation
+
+[`z-resource-saturation`](../skills/engineering/z-resource-saturation/SKILL.md) applies [Brendan Gregg's USE method](https://www.brendangregg.com/usemethod.html) to host and service limits.
+The connection pool example illustrates queueing under low CPU usage.
+
+## Pike's programming rules
+
+[`z-pike-programming-rules`](../skills/engineering/z-pike-programming-rules/SKILL.md) adapts an existing skill based on Rob Pike's *Notes on Programming in C*.
+The public version keeps the source links and replaces personal context with portable examples.
+
 ## Acceptance contracts
 
 `z-bdd` was authored directly in this repository under `skills/qa/z-bdd/`.

@@ -58,4 +58,5 @@ Invoke [property-failure.sh](scripts/property-failure.sh) from the target projec
 
 The script returns the runner status and combines stdout and stderr. Success prints one line.
 For large failures it prints replay hints and excerpts totaling up to 16 KiB.
-Read the retained private log for omitted details, then delete it when finished.
+Treat logs, replay commands and printed excerpts as private. Redact sensitive values before sharing any output.
+Read the retained log for omitted details, then delete it when finished.

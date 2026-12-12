@@ -11,10 +11,10 @@ Follow the naming and error conventions of nearby code.
 
 - Read a file in the same package. Follow its naming and error conventions.
 - Prefer names that describe the role at the point of use. Use familiar local abbreviations such as `cfg` or `repo`.
-- Wrap an error with the failed operation, for example `"create user: %w"`.
+- Preserve the cause using the local error convention. Go uses `%w` for wrapping. TypeScript can use `Error` with `cause` on supported runtimes.
 - Use [[z-no-over-engineering]] to determine whether a caller needs a type boundary. Omit redundant `Interface` and `Impl` suffixes.
 
-## Examples
+## Go excerpts
 
 **AI-style — avoid:**
 

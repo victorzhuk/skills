@@ -91,11 +91,11 @@ Consistent field naming reduces bugs in template context assembly:
 ## Golden File Workflow
 
 ```
-1. Write test with golden comparison (fail on mismatch)
-2. Run: timeout 5m go test -parallel 4 -p 2 -timeout 2m -run TestGenerate -update ./...
-3. Review generated diff: git diff testdata/
-4. Confirm output is correct Go that compiles
-5. Commit golden files alongside the generator change
+1. Run from the package that defines TestGenerate_HTTPServer and registers -update.
+2. Run: timeout 5m go test -count=1 -v -parallel 4 -p 2 -timeout 2m -run '^TestGenerate_HTTPServer$' . -update
+3. Verify that the named test ran. Inspect git diff -- testdata/ and git status --short --untracked-files=all -- testdata/
+4. Compile the generated Go and repeat the test without -update. Require unchanged output.
+5. Include reviewed golden files with the generator when committing.
 ```
 
 CI runs the same test without `-update`. Any drift in generated output is a test failure.

@@ -27,7 +27,7 @@ Model- or user-reachable via skill name and trigger phrasing.
 - **[z-go-goose](./z-go-goose/SKILL.md)** — Manage SQL and Go database migrations with goose.
 - **[z-go-grpc](./z-go-grpc/SKILL.md)** — Design Go gRPC services and protobuf contracts.
 - **[z-go-http-client](./z-go-http-client/SKILL.md)** — Build outbound HTTP clients in Go.
-- **[z-go-idioms](./z-go-idioms/SKILL.md)** — Select Go idioms for ownership, error returns, interfaces, zero values, concurrency, and formatting.
+- **[z-go-idioms](./z-go-idioms/SKILL.md)** — Review mixed Go idioms and select specialist guidance for concrete issues.
 - **[z-go-interfaces](./z-go-interfaces/SKILL.md)** — Design Go interfaces, type constraints, receiver methods, and embedding.
 - **[z-go-interp-perf](./z-go-interp-perf/SKILL.md)** — Profile Go interpreters and scripting VMs.
 - **[z-go-lint](./z-go-lint/SKILL.md)** — Configure golangci-lint or investigate Go lint findings.

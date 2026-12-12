@@ -26,6 +26,10 @@ Use the project's terms, such as service, component, API, or boundary, when they
 - Use the deletion test: if removing the module duplicates its hidden logic across callers, it earns its place.
 - Judge depth by comparing what callers need to know before and after the change. Implementation line count cannot measure that difference.
 
+Apply [Parnas's change test](https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html) to a decision likely to change.
+For example, replace a storage format. List the callers that still parse the old representation or depend on its ordering.
+Compare those dependencies before and after the proposed split. A smaller method count alone cannot show better isolation.
+
 Information hiding does not require multiple implementations. A single implementation may justify a package or module through ownership, invariants, or reuse.
 
 A polymorphic seam needs a concrete reason: runtime variation, an external dependency, a required test substitute, or an established architectural boundary. Identify the actual need before adding another adapter.
@@ -34,6 +38,7 @@ A polymorphic seam needs a concrete reason: runtime variation, an external depen
 
 Use the lowest public interface that proves the contract without hiding integration risk. Use internal tests for otherwise unobservable invariants. Avoid assertions about incidental implementation details.
 
+Check each implementation against the same caller obligations and promised results. Include errors, ordering and side effects.
 Exercise the real module. Substitute a dependency only where the test needs control.
 
 ## Do not

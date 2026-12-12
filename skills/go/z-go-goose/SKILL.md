@@ -29,7 +29,8 @@ CREATE TABLE jobs (
     id         uuid        NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
     name       text        NOT NULL,
     status     text        NOT NULL,
-    created_at timestamptz NOT NULL DEFAULT now()
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 -- +goose Down
@@ -74,8 +75,10 @@ go install github.com/pressly/goose/v3/cmd/goose@v3.29.0
 goose -dir ./migrations postgres "$DATABASE_URL" create add_jobs sql
 goose -dir ./migrations postgres "$DATABASE_URL" status
 goose -dir ./migrations postgres "$DATABASE_URL" up
-goose -dir ./migrations postgres "$DATABASE_URL" down
 ```
+
+Run rollback separately on disposable data after checking the applied revision and recovery plan.
+Use `goose -dir ./migrations postgres "$DATABASE_URL" down` only when the latest migration is the intended rollback.
 
 Install the CLI at the version selected by the project.
 
@@ -159,7 +162,7 @@ Update the required version with the code that depends on the migration.
 PostgreSQL native enums do not support removing individual values. Check the target server's rules before adding and using a value in one transaction.
 
 ```sql
--- Native enum
+-- Alternative for an empty table that has no status column
 CREATE TYPE job_status AS ENUM ('pending', 'done');
 ALTER TABLE jobs ADD COLUMN status job_status NOT NULL;
 ```
@@ -206,4 +209,5 @@ goose -dir ./migrations postgres "$DATABASE_URL" status
 timeout 15m go test -parallel 4 -p 2 -count=1 -run Integration -timeout 10m ./...
 ```
 
-Exercise Up on an empty database and on the previous schema with representative rows. Exercise Down or the documented recovery procedure on disposable data.
+Exercise Up on an empty database and on the previous schema with representative rows. For the trigger example, insert a job, commit, then update it in a later transaction. Verify `updated_at` advanced.
+Exercise Down or the documented recovery procedure on disposable data.

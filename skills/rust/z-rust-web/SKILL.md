@@ -12,6 +12,13 @@ description: "Review Rust HTTP routes, middleware, or adapters with the project'
 3. Follow the existing runtime, error response format, logging policy, and shutdown contract.
 4. Check SQL queries and migrations against the database client's documentation. Use [[z-rust-core]] for ownership and typed errors.
 
+## Check middleware order
+
+Exercise a protected route with a valid body and no credentials. Check the agreed rejection and verify the handler never ran.
+With valid credentials, send a body just above the route limit. Verify rejection before any write.
+Repeat with a permitted body. Confirm the handler receives the authenticated identity and the expected payload.
+Check the documented precedence when both input and credentials are invalid.
+
 ## Check the routes
 
 Exercise the changed route through its real middleware. Include authorization failures, input limits, timeouts, and cancellation where applicable.

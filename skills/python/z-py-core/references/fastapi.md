@@ -8,14 +8,11 @@ One `APIRouter` per resource, mounted with a versioned prefix in the app assembl
 # routers/users.py
 router = APIRouter(prefix="/users", tags=["users"])
 
-@router.get("/{user_id}")
-async def get_user(user_id: int, ...) -> UserResponse: ...
-
-# main.py
+# main.py, after the users module registers both routes below
 app.include_router(users.router, prefix="/api/v1")
 ```
 
-Keeps route registration testable in isolation and makes the versioned-prefix decision live in one place.
+Register `/me` before `/{user_id}` on the same router. [FastAPI matches routes in declaration order](https://fastapi.tiangolo.com/tutorial/path-params/#order-matters).
 
 ## Dependency injection
 
@@ -33,7 +30,7 @@ def get_current_user(
     ...
 
 @router.get("/me")
-async def read_me(user: User = Depends(get_current_user)) -> UserResponse:
+def read_me(user: User = Depends(get_current_user)) -> UserResponse:
     return UserResponse.model_validate(user)
 ```
 
@@ -81,7 +78,8 @@ It is not a task queue. No retries, no persistence — a restart between task-ad
 
 ## Testing
 
-`TestClient` (sync, wraps httpx) for straightforward request/response checks:
+Use `TestClient` for straightforward checks. Verify that `/users/me` resolves the authenticated user and numeric IDs select the lookup route.
+Check the validation response for a malformed ID.
 
 ```python
 def test_get_user(client: TestClient) -> None:

@@ -107,7 +107,10 @@ Use the project's pinned migration tool. Make and Task can share one migration r
 
 ## Verification
 
+Check the rendered Make assignment and the final argument list with a trusted selector containing spaces.
+Verify the process deadline and worker limits survive both expansions. Restrict Make variable input to trusted values.
+
 ```sh
 task --list                       # renders every task with its desc
-task --dry test                   # inspect the rendered recipe
+task --dry test GO_TEST_FLAGS="-run TestName"
 ```

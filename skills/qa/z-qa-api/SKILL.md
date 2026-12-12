@@ -50,15 +50,15 @@ For a service whose documented healthy response is HTTP 200 with `{"status":"ok"
 
 ```bash
 set -o pipefail
-response=$(curl --fail --silent --show-error --connect-timeout 5 --max-time 15 \
+response=$(curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --max-filesize 65536 \
   --write-out '\n%{http_code}' "$HEALTH_URL") || exit 1
 code=${response##*$'\n'}
 body=${response%$'\n'*}
 [ "$code" = 200 ] || exit 1
-printf '%s' "$body" | jq -e '.status == "ok"' >/dev/null
+printf '%s' "$body" | jq -se 'length == 1 and (.[0] | type == "object" and .status == "ok")' >/dev/null
 ```
 
-Set `HEALTH_URL` from the verified target. This Bash example expects status 200 and the documented JSON value. A substring check would also match `unhealthy`.
+Set `HEALTH_URL` from the verified target. This Bash example expects status 200 and the documented JSON value. Require exactly one JSON document. Reject an empty body or a second object even if the last status is healthy.
 
 Use an adopted declarative tool such as Hurl when appropriate. Keep working repository tests when replacement alone would introduce a new tool.
 

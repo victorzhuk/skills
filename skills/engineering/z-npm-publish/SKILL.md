@@ -48,8 +48,8 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
       contents: read
       id-token: write          # OIDC provenance
     steps:
@@ -103,6 +103,7 @@ gh run list --workflow npm-publish.yml --limit 1     # CI status
 gh release view vX.Y.Z                               # release job output
 ```
 
+Run `actionlint` on the complete workflow. Test the tag guard with matching and mismatched versions without publishing.
 Compare the exact registry, package, version, workflow run, and release result. Retry a temporary 404 within a bounded window. Report a persistent mismatch.
 
 ## References

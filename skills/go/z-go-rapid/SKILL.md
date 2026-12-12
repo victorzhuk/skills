@@ -6,7 +6,7 @@ description: "Test Go state transitions with a Rapid model. Use for randomized a
 # Check a Go state machine with Rapid
 
 Name the sequence risk that existing acceptance tests miss. Derive transitions, results, and invariants from the project contract.
-Use BMAD story criteria when available. Check the module's Rapid version and Go requirement.
+Use the project's acceptance criteria when available. Check the module's Rapid version and Go requirement.
 
 ## Write the test
 

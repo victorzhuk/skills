@@ -26,7 +26,7 @@ Worktree-based flows delete branches and worktrees as routine cleanup, so the ho
 - An isolated `git branch -D` passes only if every named tip is an ancestor of the effective repository's `HEAD`.
   Local branches use `refs/heads/`. Remote-tracking branches use `refs/remotes/` with `-r` or `--remotes`.
   A same-named tag cannot establish ancestry. The check does not protect the branch name or prevent concurrent ref changes.
-- `git branch -d` — git itself refuses unmerged branches on lowercase `-d`.
+- `git branch -d` delegates the merge check to Git. Git checks the configured upstream, otherwise `HEAD`. [Git branch deletion](https://git-scm.com/docs/git-branch)
 
 ## Steps
 

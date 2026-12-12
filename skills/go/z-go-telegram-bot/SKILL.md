@@ -1,6 +1,6 @@
 ---
 name: z-go-telegram-bot
-description: "Implement Telegram Bot API calls in Go. Use for MarkdownV2, Mini App initData, webhook validation, or Stars payments. See [[z-go-security]] for HTTP hardening."
+description: "Implement Telegram Bot API calls in Go. Use for MarkdownV2, Mini App initData, webhook validation, or Stars payments."
 ---
 
 # Telegram Bot API Client
@@ -42,64 +42,11 @@ func safeTransportError(err error) error {
 
 Check a nonempty token at configuration time. Test transport and URL-parse failures with a synthetic token and assert no returned message contains it.
 
-### Per-method request/response
+### JSON requests
 
-For a small client, each method can marshal its body, POST, and decode the
-`{ok, result, description}` envelope inline. Share the transport/error handling
-once repetition would make fixes drift between methods:
-
-```go
-func (b *Bot) SendMessage(ctx context.Context, chatID int64, text, parseMode string) error {
-	body, err := json.Marshal(map[string]any{
-		"chat_id":    chatID,
-		"text":       text,
-		"parse_mode": parseMode,
-	})
-	if err != nil {
-		return fmt.Errorf("sendMessage: marshal: %w", err)
-	}
-	u := "https://api.telegram.org/bot" + b.token + "/sendMessage"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u, bytes.NewReader(body))
-	if err != nil {
-		return fmt.Errorf("sendMessage: new request: %w", safeTransportError(err))
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := b.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("sendMessage: %w", safeTransportError(err))
-	}
-	defer func() { _ = resp.Body.Close() }()
-	var envelope struct {
-		OK          bool   `json:"ok"`
-		Description string `json:"description"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&envelope); err != nil {
-		return fmt.Errorf("sendMessage: decode: %w", err)
-	}
-	if !envelope.OK {
-		return fmt.Errorf("sendMessage: %s", envelope.Description)
-	}
-	return nil
-}
-```
-
-`SendPhoto` is the same marshal/request/decode/OK-check shape as `SendMessage`
-above — only the request body and the method name (`sendPhoto`) differ:
-
-```go
-"chat_id": chatID,
-"photo":   photo,
-"caption": caption,
-```
-
-The `photo` field accepts a `file_id`, a URL, or an `InputFile` upload.
-Error prefix convention: `"<methodName>: <step>: %w"` — lowercase, no
-trailing period.
-
-### Generic helper (optional DRY-up)
-
-Once enough methods repeat the same shape, collapse it into one generic
-helper — this is an improvement to reach for, not the assumed default:
+Keep method names under application control. Use a client with timeouts and a redirect policy appropriate for token-bearing URLs.
+Choose the response byte limit from the expected API payload. The example uses 1 MiB.
+Use a shared decoder when multiple methods need the same size, status and redaction rules.
 
 ```go
 func call[T any](ctx context.Context, b *Bot, method string, body any) (T, error) {
@@ -122,13 +69,21 @@ func call[T any](ctx context.Context, b *Bot, method string, body any) (T, error
 	var envelope struct {
 		OK          bool   `json:"ok"`
 		Result      T      `json:"result"`
-		Description string `json:"description"`
+		ErrorCode   int    `json:"error_code"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&envelope); err != nil {
+	const maxBytes = 1 << 20
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
+	if err != nil {
+		return zero, fmt.Errorf("%s: read: %w", method, safeTransportError(err))
+	}
+	if len(data) > maxBytes {
+		return zero, fmt.Errorf("%s: response too large", method)
+	}
+	if err := json.Unmarshal(data, &envelope); err != nil {
 		return zero, fmt.Errorf("%s: decode: %w", method, err)
 	}
-	if !envelope.OK {
-		return zero, fmt.Errorf("%s: %s", method, envelope.Description)
+	if resp.StatusCode != http.StatusOK || !envelope.OK {
+		return zero, fmt.Errorf("%s: HTTP %d, Telegram error %d", method, resp.StatusCode, envelope.ErrorCode)
 	}
 	return envelope.Result, nil
 }
@@ -138,7 +93,20 @@ For methods without a meaningful result, use `call[json.RawMessage]`. Discard th
 
 ## Common methods
 
+For [sendPhoto](https://core.telegram.org/bots/api#sendphoto), send a file ID or URL as a JSON string.
+Upload new bytes with `multipart/form-data` and a `photo` file part. Use the same response limits and error policy.
+Test both content types, an oversized response and a transport error containing the token.
+
 ```go
+func (b *Bot) SendMessage(ctx context.Context, chatID int64, text, parseMode string) error {
+	_, err := call[json.RawMessage](ctx, b, "sendMessage", map[string]any{
+		"chat_id": chatID,
+		"text": text,
+		"parse_mode": parseMode,
+	})
+	return err
+}
+
 func (b *Bot) AnswerCallbackQuery(ctx context.Context, queryID, text string, showAlert bool) error {
 	_, err := call[json.RawMessage](ctx, b, "answerCallbackQuery", map[string]any{
 		"callback_query_id": queryID,
@@ -268,53 +236,11 @@ func deriveInitDataKey(botToken string) []byte {
 
 Derive the HMAC key with `HMAC-SHA256("WebAppData", botToken)`. Check each request at the transport boundary.
 
-## Telegram Stars / Payments
+## Telegram Stars and payments
 
-Stars use currency code `"XTR"` and an empty `provider_token`:
-
-```go
-type LabeledPrice struct {
-	Label  string `json:"label"`
-	Amount int    `json:"amount"` // in Stars (smallest unit for XTR)
-}
-
-func (b *Bot) CreateInvoiceLink(
-	ctx context.Context,
-	title, description, payload string,
-	prices []LabeledPrice,
-) (string, error) {
-	return call[string](ctx, b, "createInvoiceLink", map[string]any{
-		"title":          title,
-		"description":    description,
-		"payload":        payload,
-		"provider_token": "", // Stars use no payment-provider token
-		"currency":       "XTR",
-		"prices":         prices,
-	})
-}
-
-func (b *Bot) AnswerPreCheckoutQuery(ctx context.Context, queryID string, ok bool, errMsg string) error {
-	body := map[string]any{
-		"pre_checkout_query_id": queryID,
-		"ok":                    ok,
-	}
-	if !ok {
-		body["error_message"] = errMsg
-	}
-	_, err := call[json.RawMessage](ctx, b, "answerPreCheckoutQuery", body)
-	return err
-}
-
-func (b *Bot) RefundStarPayment(ctx context.Context, userID int64, chargeID string) error {
-	_, err := call[json.RawMessage](ctx, b, "refundStarPayment", map[string]any{
-		"user_id":                    userID,
-		"telegram_payment_charge_id": chargeID,
-	})
-	return err
-}
-```
-
-Answer `pre_checkout_query` within 10 seconds. Before fulfillment, check the amount, currency, and invoice payload in `successful_payment`. Record `telegram_payment_charge_id` so repeated updates cannot deliver the order twice. Use this ID for a Stars refund. [Stars payment flow](https://core.telegram.org/bots/payments-stars)
+See [Stars requests and refunds](references/stars.md) for invoice, checkout and refund examples.
+Answer pre-checkout within 10 seconds. Fulfill only after verifying the successful payment against the stored order.
+Record the charge ID atomically with fulfillment or a durable handoff. Reconcile uncertain external outcomes before retrying.
 
 ## Do not
 

@@ -1,6 +1,6 @@
 ---
 name: z-cloudevents
-description: "Encode and verify CloudEvents. Use for event identity, structured or binary HTTP, data_base64, and schema evolution. See [[z-json-schema]] for payloads and [[z-go-messaging]] for delivery."
+description: "Encode and verify CloudEvents. Use for event identity, structured or binary HTTP, data_base64, and schema evolution."
 ---
 
 # CloudEvents
@@ -82,7 +82,7 @@ Separate the event envelope, payload contract, and transport binding. Use the re
    ```
 
 5. Verify unsupported or unsolicited HTTP batching stays disabled.
-6. Verify retries preserve identity and equal IDs from different sources remain distinct.
+6. Send the same ID from two sources. Redeliver the first event through another binding. Expect two distinct event identities.
 7. Test HTTP header escaping, quoted values, and invalid UTF-8. Verify extensions and payload meaning survive the actual intermediary path.
 8. Run bounded contract tests through the repository wrapper. Report the binding, SDK version, modes, and results.
 

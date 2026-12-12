@@ -142,9 +142,8 @@ jobs:
         with:
           context: .
           push: true
-          # VERSION: the release tag on a release build, or the version file the repo already maintains
           build-args: |
-            VERSION=${{ github.ref_name }}
+            VERSION=dev-${{ github.sha }}
             GIT_COMMIT=${{ github.sha }}
             BUILD_DATE=${{ steps.meta.outputs.commit-date }}
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
@@ -155,6 +154,9 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: 0
 ```
+
+The branch example embeds a development version derived from the commit. Use the project's release version for tagged builds.
+Inspect the image by digest. Compare the binary's version and commit with the build inputs.
 
 Preserve both publishers' `needs` dependencies. Before publishing from `workflow_run`, verify the event, branch, head SHA, and prerequisite results.
 

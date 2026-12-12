@@ -142,7 +142,8 @@ The first rule of ARIA: do not use ARIA if a native HTML element provides the be
 ```
 
 - WCAG 2.4.11 (AA) concerns focus not being entirely obscured. Focus Appearance is 2.4.13 (AAA), with area and contrast requirements; required non-text contrast is assessed separately under 1.4.11.
-- Minimum focus indicator area: at least 2px perimeter around the component
+- For AAA, check the area equivalent to a two CSS pixel perimeter and the contrast change under [2.4.13](https://www.w3.org/TR/WCAG22/#focus-appearance).
+- Use [[z-accessibility]] for AA findings. A preferred focus ring thickness alone cannot establish an AA failure.
 
 ### Modal Focus Trapping
 

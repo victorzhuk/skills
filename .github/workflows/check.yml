@@ -29,6 +29,16 @@ jobs:
       - name: Check validator
         run: timeout 60s npm run test:skills
 
+      - name: Install actionlint
+        env:
+          GOBIN: ${{ runner.temp }}/actionlint-bin
+        run: |
+          timeout 5m go install -p 2 github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$GOBIN" >> "$GITHUB_PATH"
+
+      - name: Check catalog indexes and examples
+        run: timeout 60s npm run test:examples
+
       - name: Check Git filter
         run: timeout 60s npm run test:guard
 

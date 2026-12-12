@@ -14,7 +14,7 @@ Follow the existing help convention. This example uses inline target comments.
 ```make
 .PHONY: help
 help: ## show available targets
-	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | \
+	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*## "}; {printf "  %-15s %s\n", $$1, $$2}'
 
 build: ## compile the main binary
@@ -32,7 +32,7 @@ build:
 ```make
 .PHONY: help
 help: ## help: show targets
-	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/^## /  /' | column -t -s ':'
+	@grep -hE '^## ' $(MAKEFILE_LIST) | sed 's/^## /  /' | column -t -s ':'
 ```
 
 Put `help` first (or set `.DEFAULT_GOAL := help`) so a bare `make` is discoverable.
@@ -176,8 +176,11 @@ Pin the selected Air version. Build into the project output directory. If Task a
 
 ## Verification
 
+Include a second Makefile and check that help lists target names without filenames.
+Check `make -n test GOTESTFLAGS="-run TestName"` for the selector and all fixed bounds.
+
 ```sh
 make help          # renders, lists every target
 make -n build  # dry-run: recipes expand with full flags, no tab errors
-make vet test-unit lint
+timeout 10m make -j 1 vet test-unit lint
 ```

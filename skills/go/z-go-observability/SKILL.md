@@ -155,26 +155,22 @@ if eo, ok := obs.(prometheus.ExemplarObserver); ok {
 
 ## Profiling
 
-Register pprof routes on a restricted management listener. Enabling a feature flag alone does not restrict network access.
-
-```go
-if os.Getenv("ENABLE_PPROF") == "true" {
-    mgmtMux.Handle("/debug/pprof/", http.DefaultServeMux) // pprof import side-effect registers on DefaultServeMux
-}
-```
+Use the dedicated profiling mux in [[z-go-troubleshooting]] when profiling is enabled.
+Give the public server its own explicit mux. Importing `net/http/pprof` registers handlers on the default mux even with profiling disabled.
+Restrict the listener and authorize profiling separately from metrics access.
 
 Use a continuous profiler only when the deployment supports its access controls, overhead, and retention policy.
 
 ## Management listener (metrics/pprof isolated)
 
-Use a separate management mux and server for private diagnostics. Bind to a restricted address appropriate to the deployment.
+Use a separate management mux and server for private diagnostics. Use loopback for local access. For remote scraping, configure a restricted address and verify network policy and authentication.
 
 ```go
 mgmtMux := http.NewServeMux()
 mgmtMux.Handle("/metrics", promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 
 mgmtSrv := &http.Server{
-    Addr:              mgmtAddr, // default ":9090"
+    Addr:              "127.0.0.1:9090",
     Handler:           mgmtMux,
     ReadHeaderTimeout: 5 * time.Second,
 }
@@ -211,10 +207,11 @@ Give each listener a separate drain budget. Preserve each shutdown error.
 After a drain failure, follow the bounded recovery policy in [[z-go-entrypoint]].
 `Server.Close` does not join handlers. Close and join hijacked connections separately before releasing their dependencies.
 
-Keep metrics and profiling traffic off the public API listener. Check that the public mux has no `/metrics` handler. Probe the management listener separately:
+Keep metrics and profiling traffic off the public API listener. Test the public listener with profiling enabled and disabled. Verify it serves neither metrics nor profiles.
+Check authorized management access separately. With profiling disabled, the management listener must also reject profile requests.
 
 ```sh
-curl -s localhost:9090/metrics | grep http_request_duration
+curl -fsS --max-time 5 http://127.0.0.1:9090/metrics
 ```
 
 ## /healthz + /readyz producer contract
@@ -245,6 +242,5 @@ Register them by hand in the composition root — these handlers live outside ge
 ## Verification
 
 ```sh
-curl -s http://localhost:9090/metrics | grep http_request_duration
 OTEL_LOG_LEVEL=debug go run ./cmd/server
 ```

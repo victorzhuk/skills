@@ -1,6 +1,6 @@
 ---
 name: z-qa-performance
-description: "Design and run a bounded load test. Use for traffic models, latency percentiles, throughput, k6 thresholds, or Locust business failures. See [[z-web-performance]] for browser rendering."
+description: "Design and run a bounded load test. Choose arrival rates or active users, validate generator throughput and dropped iterations, and gate latency and business outcomes in k6 or Locust. See [[z-web-performance]] for browser rendering."
 ---
 
 # Load and throughput testing
@@ -21,7 +21,7 @@ Use existing k6 or Locust scripts when appropriate. Evaluate other established t
 | Independent request/arrival rate | Open model: constant or ramping arrival-rate executor |
 | Multiple journeys | Named scenarios with separate rates or user populations |
 
-A single arrival-rate workload already warrants a named scenario. Closed models reduce offered load as responses slow, which can hide overload. For open models, bound allocated VUs and inspect `dropped_iterations`.
+Use a named scenario for an arrival-rate workload. Closed models reduce offered load as responses slow, which can hide overload. For open models, cap virtual users and check whether the generator dropped iterations (`dropped_iterations`). Report scheduled and achieved arrivals per second. Count requests separately when one iteration sends several.
 
 Model user think time only when it belongs to the journey. An arrival-rate executor already schedules iteration starts.
 
@@ -63,6 +63,13 @@ export default function () {
 Assert each branch's business outcome. For a creation contract that requires HTTP 201, exercise both responses and verify that HTTP 200 fails.
 
 Separate endpoint latency using tags or metrics when an aggregate can hide a slow critical operation. Check adequate sample counts before interpreting p99.
+
+## Investigate tail latency
+
+For a request that waits for multiple branches, measure end-to-end latency and the slowest required branch per request.
+Compare fan-out levels at the same offered rate. Check shared delays across branches. Adding branch percentiles cannot reconstruct request p99.
+Record achieved rate, drops and generator capacity. Use [[z-resource-saturation]] to investigate queueing.
+See [Dean and Barroso, The Tail at Scale](https://research.google/pubs/the-tail-at-scale/).
 
 ## Execution
 

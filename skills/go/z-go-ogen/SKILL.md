@@ -22,8 +22,7 @@ Pin `github.com/ogen-go/ogen/cmd/ogen` to the project version. The directive bel
 
 **`go.mod` tool directive** (Go 1.24+, preferred):
 
-```go
-// go.mod
+```go.mod
 tool github.com/ogen-go/ogen/cmd/ogen
 ```
 

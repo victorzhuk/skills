@@ -89,20 +89,33 @@ Parse the payload against its schema inside each Server Action. Authenticate the
 // actions.ts
 'use server';
 
-export async function createOrder(formData: FormData) {
+export async function createOrder(_previous: string, formData: FormData) {
   const actor = await requireUser();
   const parsed = orderSchema.parse(Object.fromEntries(formData));
   await authorizeOrderCreation(actor, parsed.customerId);
   await db.orders.create(parsed);
   revalidatePath('/orders');
+  return 'Order created';
 }
 ```
 
+For React 19, display the result with [useActionState](https://react.dev/reference/react/useActionState).
+
 ```tsx
-<form action={createOrder}>
-  <label>Customer ID <input name="customerId" required /></label>
-  <button type="submit">Create</button>
-</form>
+'use client';
+import { useActionState } from 'react';
+import { createOrder } from './actions';
+
+export function OrderForm() {
+  const [message, submit, pending] = useActionState(createOrder, '');
+  return (
+    <form action={submit}>
+      <label>Customer ID <input name="customerId" required /></label>
+      <button type="submit" disabled={pending}>Create</button>
+      <p role="status">{message}</p>
+    </form>
+  );
+}
 ```
 
 Test submission before hydration when the flow requires it. Place `loading.tsx` and `error.tsx` near independent loading and failure states. Make `error.tsx` a Client Component. Its boundary excludes its own segment layout. Root layout failures need `global-error.tsx`.
@@ -115,12 +128,18 @@ Profile expensive renders before adding memoization or hoisting stable objects. 
 
 ## Verify
 
-Query by role, label, or visible text in component tests.
+Use a valid fixture ID and a React 19 test harness with the server action mocked to resolve to `Order created`.
+Verify the real mutation and access checks separately through the running application.
 
 ```tsx
 test('submits the order form', async () => {
+  const user = userEvent.setup();
   render(<OrderForm />);
-  await userEvent.click(screen.getByRole('button', { name: /create/i }));
+  const submit = screen.getByRole('button', { name: /create/i });
+  await user.click(submit);
+  expect(createOrder).not.toHaveBeenCalled();
+  await user.type(screen.getByLabelText('Customer ID'), customerId);
+  await user.click(submit);
   expect(await screen.findByText(/order created/i)).toBeInTheDocument();
 });
 ```

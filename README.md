@@ -66,8 +66,13 @@ scripts/
 ```bash
 npm run list
 npm run check
+timeout 60s npm run test:examples
 npm run changeset
 ```
+
+The example checks require Python 3, Bash, jq and actionlint (CI uses 1.7.12).
+They check index registration, shell and Python syntax, complete Actions workflows and the API health predicate.
+Use [the selection and output cases](docs/skill-evaluations.md) when changing overlapping triggers.
 
 Changesets handles version notes; GitHub Actions validates skills and opens version PRs.
 
@@ -119,6 +124,8 @@ General engineering process, changelog, architecture, repository tooling, skill 
 - **[z-npm-publish](./skills/engineering/z-npm-publish/SKILL.md)** — Publish npm packages through GitHub Actions with trusted publishing and OIDC.
 - **[z-obsidian-cli](./skills/engineering/z-obsidian-cli/SKILL.md)** — Resolve the vault before reading, searching, or writing Obsidian notes.
 - **[z-open-graph](./skills/engineering/z-open-graph/SKILL.md)** — Implement Open Graph metadata for shared-link previews.
+- **[z-pike-programming-rules](./skills/engineering/z-pike-programming-rules/SKILL.md)** — Review proposed optimizations against bottlenecks, input sizes, and data invariants.
+- **[z-resource-saturation](./skills/engineering/z-resource-saturation/SKILL.md)** — Diagnose stalls and throughput limits using resource utilization, saturation, and errors.
 - **[z-schema-org](./skills/engineering/z-schema-org/SKILL.md)** — Describe web entities with Schema.org and check eligibility for the target consumer.
 - **[z-security-hardening](./skills/engineering/z-security-hardening/SKILL.md)** — Review authorization, secrets, retrieval, and tool execution at trust boundaries.
 - **[z-session-handoff](./skills/engineering/z-session-handoff/SKILL.md)** — Prepare a session handoff with the goal, verified state, decisions, evidence, and next action.
@@ -161,7 +168,7 @@ Go engineering discipline: architecture, testing, database, observability, secur
 - **[z-go-goose](./skills/go/z-go-goose/SKILL.md)** — Manage SQL and Go database migrations with goose.
 - **[z-go-grpc](./skills/go/z-go-grpc/SKILL.md)** — Design Go gRPC services and protobuf contracts.
 - **[z-go-http-client](./skills/go/z-go-http-client/SKILL.md)** — Build outbound HTTP clients in Go.
-- **[z-go-idioms](./skills/go/z-go-idioms/SKILL.md)** — Select Go idioms for ownership, error returns, interfaces, zero values, concurrency, and formatting.
+- **[z-go-idioms](./skills/go/z-go-idioms/SKILL.md)** — Review mixed Go idioms and select specialist guidance for concrete issues.
 - **[z-go-interfaces](./skills/go/z-go-interfaces/SKILL.md)** — Design Go interfaces, type constraints, receiver methods, and embedding.
 - **[z-go-interp-perf](./skills/go/z-go-interp-perf/SKILL.md)** — Profile Go interpreters and scripting VMs.
 - **[z-go-lint](./skills/go/z-go-lint/SKILL.md)** — Configure golangci-lint or investigate Go lint findings.

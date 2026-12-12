@@ -80,6 +80,9 @@ if err != nil {
 }
 defer resp.Body.Close()
 
+if resp.StatusCode != http.StatusOK {
+    return fmt.Errorf("provider: status %d", resp.StatusCode)
+}
 const maxResponseBytes = 1 << 20
 body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
 if err != nil {
@@ -101,6 +104,10 @@ Close every response body. For HTTP/1, reading to EOF helps reuse connections. B
 ## Retry discipline
 
 Retry only replay-safe requests within the caller's budget. For a POST, require server-side deduplication or another explicit replay contract. Reuse the same idempotency key across attempts.
+
+Count attempts across the application, SDK, proxy and downstream services. Three attempts at each of three layers can produce 27 calls.
+Prefer one retry owner. Otherwise share a deadline and attempt budget across layers.
+Measure downstream calls during a failure. See [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/).
 
 Use exponential backoff with full jitter.
 
@@ -181,14 +188,19 @@ cb := gobreaker.NewCircuitBreaker[*http.Response](gobreaker.Settings{
 })
 resp, err := cb.Execute(func() (*http.Response, error) {
     resp, err := client.Do(req)
-    if err == nil && resp.StatusCode >= 500 {
-        return resp, fmt.Errorf("provider-x: status %d", resp.StatusCode)
+    if err != nil {
+        return nil, err
     }
-    return resp, err
+    if resp.StatusCode >= 500 {
+        resp.Body.Close()
+        return nil, fmt.Errorf("provider-x: status %d", resp.StatusCode)
+    }
+    return resp, nil
 })
 ```
 
-A 503 response normally returns a nil transport error. Within the wrapped call, convert selected failure statuses to errors the breaker can count.
+A 503 response normally returns a nil transport error. Close rejected responses inside the callback. The caller owns every response returned on success.
+Test 200 and 503 with a counting closer. Require one close per body and no response on transport failure.
 
 ## Instrument the client
 

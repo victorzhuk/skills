@@ -1,6 +1,6 @@
 ---
 name: z-go-bdd
-description: "Run Go behavior scenarios with an existing Ginkgo/Gomega or godog harness. Use for step adapters, labels, fixtures, and test reports. See [[z-bdd]] for acceptance contracts."
+description: "Run Go behavior scenarios with an existing Ginkgo/Gomega or godog harness. Use for step adapters, labels, fixtures, and test reports."
 ---
 
 # Go BDD
@@ -16,7 +16,7 @@ Choose the framework that the project uses. A readable behavior contract can als
 3. Map each agreed scenario to the existing harness. Resolve ambiguous acceptance criteria before changing behavior.
 4. Use Ginkgo specs or godog steps as adapters. Keep business rules in the application.
 5. Run the affected scenario and the required suite. Follow the project's deadlines and worker limits.
-6. Record the scenario, command, result, and report path.
+6. Match fresh reports to this run and the requested scenarios. An old passing report cannot cover an empty selection.
 
 ## Pattern A — ginkgo/gomega
 

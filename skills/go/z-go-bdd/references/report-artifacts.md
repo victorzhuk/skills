@@ -28,6 +28,8 @@ pretty,junit:reports/bdd/junit.xml,cucumber:reports/bdd/cucumber.json
 
 ## Gates
 
+Use a fresh report directory per run. Disable test caching with `-count=1` when generating new reports.
+Check a zero-scenario run with an older passing report present. Reject the old report.
 Require a successful runner exit and complete results for the preselected required scenarios.
 Missing, empty, undefined, pending, skipped, blocked, or flaky required results prevent PASS.
 Strict does not prove selection completeness. Require a nonzero scenario count in `reports/bdd/cucumber.json` and compare it with the preselected required scenario list before PASS.
@@ -52,7 +54,7 @@ Behavior changed:
 - `features/billing/payment.feature`: Scenario: Gateway timeout leaves order pending
 
 Validated:
-- `BDD_TAGS='@story:PAY-241' timeout 15m go test -parallel 4 -p 2 -timeout 10m ./internal/billing -run '^TestBDD$'`
+- `BDD_TAGS='@story:PAY-241' timeout 15m go test -count=1 -parallel 4 -p 2 -timeout 10m ./internal/billing -run '^TestBDD$'`
 - report: `reports/bdd/cucumber.json`
 ```
 

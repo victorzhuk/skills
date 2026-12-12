@@ -26,7 +26,10 @@ Request a higher minimum version only when the requested change requires it.
 | `rsa.EncryptPKCS1v15` for new code | `rsa.EncryptOAEP` or HPKE/KEM | 1.26 |
 | `net/http/httputil.ReverseProxy.Director` | `.Rewrite` | 1.20 |
 | Deterministic `rsa`, `ecdsa`, `ed25519`, or `ecdh` key generation in tests | Check the package’s randomness contract. Use `testing/cryptotest.SetGlobalRandom` in supported tests. | 1.26 |
-| Long-lived cache retaining entries forever | `weak.Pointer[T]` + `runtime.AddCleanup` for eviction | 1.24 |
+| Long-lived cache retaining entries forever | Consider weak references only for optional retention | 1.24 |
+
+Enforce hard memory and freshness limits with explicit capacity and expiry policies.
+[Runtime cleanup](https://pkg.go.dev/runtime#AddCleanup) has no guaranteed execution time. Check eviction without forcing a collection.
 
 Use the project's vulnerability check when changing dependencies or supported toolchains.
 
