@@ -12,22 +12,29 @@ jobs:
   skills:
     name: Validate skills
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+
+      - name: Install test dependencies
+        run: npm ci --ignore-scripts
 
       - name: Check skill metadata
         run: npm run check
 
       - name: Check validator
         run: timeout 60s npm run test:skills
+
+      - name: Test examples, workflow gates, scanner and evaluation cases
+        run: timeout 60s npm run test:catalog
 
       - name: Install actionlint
         env:
@@ -42,17 +49,30 @@ jobs:
       - name: Check Git filter
         run: timeout 60s npm run test:guard
 
+      - name: Check property failure adapter
+        run: timeout 60s npm run test:property
+
+      - name: Check Go examples
+        run: timeout 60s npm run test:go
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+
+      - name: Check Android helpers with simulated device output
+        run: timeout 60s uv run --no-project --python 3.12 --with Pillow==13.0.0 npm run test:android
+
   scan:
     name: Scan skills
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -60,7 +80,45 @@ jobs:
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
       - name: Install SkillSpector
-        run: uv tool install git+https://github.com/NVIDIA/skillspector.git@c7958a3268d9498644b22edb75d0f051bbc8cbfc # v2.12.0
+        run: uv tool install --python 3.12 git+https://github.com/NVIDIA/skillspector.git@c7958a3268d9498644b22edb75d0f051bbc8cbfc # v2.12.0
 
       - name: Scan skills
         run: npm run scan
+
+  release:
+    name: Version
+    needs: [skills, scan]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    concurrency: catalog-version-master
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Require the validated revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Create Version Pull Request
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        with:
+          version: npx changeset version
+          publish: npx changeset tag
+          commit: "chore: version skills"
+          title: "chore: version skills"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

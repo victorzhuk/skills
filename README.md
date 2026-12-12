@@ -14,6 +14,11 @@ Install from the repository:
 npx skills@1.7.2 add victorzhuk/skills
 ```
 
+List skills with `npx skills@1.7.2 add victorzhuk/skills --list`.
+Select a subset with `--skill z-go-http-client z-go-telegram-bot` or use the interactive picker.
+Links like `[[z-go-context]]` point to related guidance. Installing a skill does not install its siblings.
+Keep each selected directory intact, including helper scripts, templates and notices.
+
 For Pi or any harness that scans skill directories, you can also point it at this repo's `skills/` directory or copy selected skill directories into your installed skills folder.
 
 ```bash
@@ -56,28 +61,59 @@ docs/
 scripts/
   list-skills.mjs
   check-skills.mjs
+  catalog.mjs
+  scan-skills.mjs
+  evaluations.mjs
 .github/workflows/
   check.yml
-  release.yml
+  links.yml
 ```
 
 ## Maintenance
 
+List and validate with Node 22. Run `npm ci` before testing the YAML examples or workflows.
+
 ```bash
 npm run list
 npm run check
+npm ci
+timeout 60s npm run test:skills
+timeout 60s npm run test:catalog
 timeout 60s npm run test:examples
-npm run changeset
+timeout 60s npm run test:go
+timeout 60s npm run test:guard
+timeout 60s npm run test:property
+timeout 60s uv run --no-project --python 3.12 --with Pillow==13.0.0 npm run test:android
+npm run scan
 ```
 
-The example checks require Python 3, Bash, jq and actionlint (CI uses 1.7.12).
-They check index registration, shell and Python syntax, complete Actions workflows and the API health predicate.
-Use [the selection and output cases](docs/skill-evaluations.md) when changing overlapping triggers.
+The example suites use Python 3.10+, Bash, curl 8.4+, jq, Go and actionlint 1.7.12.
+The Android suite uses simulated device output. Run it directly when Pillow is already installed.
+The Go and HTTP tests use disposable fixtures and loopback. Review changes to executable examples and scripts before running them.
 
-Changesets handles version notes; GitHub Actions validates skills and opens version PRs.
+Use [the selection and output cases](docs/skill-evaluations.md) for overlapping triggers.
+Export blind prompts with `npm run --silent eval:skills -- prompts` and score graded JSONL through `npm run --silent eval:skills -- score`.
 
-Edit reusable skills in this repository. Treat installed copies as outputs, and use the host's managed installer when one exists.
-Keep host-specific settings in the host configuration rather than modifying installed skill copies.
+### Scan and release
+
+Install the SkillSpector revision pinned in [Check](.github/workflows/check.yml).
+A new HIGH or CRITICAL match, parser limit, uninspected file or scan failure blocks release.
+The report separates heuristic path warnings from static parser limits. Lower-severity findings remain visible.
+Inspect the affected source, including repeated matches. Fix the issue when possible.
+For a reviewed exception, use the fingerprint printed by the scan and explain why it is acceptable.
+
+```bash
+npm run scan -- z-name
+npm run scan -- --accept z-name FINGERPRINT --reason "Specific review rationale"
+npm run scan -- z-name
+```
+
+Each exception covers one finding with its context or a parser limit on one file revision.
+Review unused exceptions for removal. Never accept findings in bulk.
+Run `npm run changeset` for a version note. Changesets runs on master only after both checks pass for the same commit.
+[Reference links](.github/workflows/links.yml) runs separately as a monthly advisory check.
+
+Edit reusable skills here. Keep host settings outside the catalog and update installed copies through the host installer.
 
 ## Reference
 

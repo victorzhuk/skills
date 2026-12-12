@@ -14,13 +14,19 @@
     "test:skills": "node --test --test-concurrency=1 scripts/check-skills.test.mjs",
     "test:examples": "python3 -B scripts/test-examples.py",
     "test:guard": "python3 -B -m unittest discover -s skills/engineering/z-git-guardrails/scripts -p 'test_*.py'",
+    "test:catalog": "node --test --test-concurrency=1 scripts/test-yaml.mjs scripts/test-ui-examples.mjs scripts/workflows.test.mjs scripts/scan-skills.test.mjs scripts/evaluations.test.mjs",
+    "test:go": "python3 -B scripts/test-go-examples.py",
+    "test:property": "python3 -B scripts/test-property-failure.py",
+    "test:android": "python3 -B scripts/test-android.py",
+    "eval:skills": "node scripts/evaluations.mjs",
     "changeset": "changeset",
     "version": "changeset version",
     "scan": "node scripts/scan-skills.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
-    "@changesets/cli": "^2.30.0"
+    "@changesets/cli": "^2.30.0",
+    "js-yaml": "^4.3.0"
   },
   "packageManager": "npm@10.9.4"
 }
