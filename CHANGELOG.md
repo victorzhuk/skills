@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.1
+
+### Patch Changes
+
+- [`803af00`](https://github.com/victorzhuk/skills/commit/803af0008410615fb18138fb1eded00b3b828d94) Thanks [@victorzhuk](https://github.com/victorzhuk)! - Make accessibility example labels visible and clarify image descriptions, skip links and valid markup.
+
 ## 0.17.0
 
 ### Minor Changes
