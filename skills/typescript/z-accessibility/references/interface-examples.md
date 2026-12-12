@@ -6,40 +6,38 @@ Use the examples for the control under review. Each code block illustrates a sep
 
 ### Text alternatives (1.1)
 
-Give informative images a text equivalent. Use empty alt text for decorative images.
+The first image lacks a text alternative.
+
 ```html
-<!-- Incorrect: Missing alt -->
 <img src="chart.png">
+```
 
-<!-- ✅ Descriptive alt -->
+Describe the chart's main result. Use empty alt text for a decorative border.
+For a complex graphic, link the image to a visible description of the data.
+
+```html
 <img src="chart.png" alt="Bar chart showing 40% increase in Q3 sales">
+<img src="decorative-border.png" alt="">
 
-<!-- ✅ Decorative image (empty alt) -->
-<img src="decorative-border.png" alt="" role="presentation">
-
-<!-- ✅ Complex image with longer description -->
 <figure>
-  <img src="infographic.png" alt="2024 market trends infographic"
+  <img src="chart.png" alt="Quarterly sales"
        aria-describedby="infographic-desc">
   <figcaption id="infographic-desc">
-    <!-- Detailed description -->
+    Sales increased by 40% in the third quarter.
   </figcaption>
 </figure>
 ```
 
-Give icon buttons an accessible name.
-```html
-<!-- Incorrect: No accessible name -->
-<button><svg><!-- menu icon --></svg></button>
+An icon alone can leave a button unnamed. Give the button an accessible name with
+`aria-label` or visually hidden text. Hide the decorative icon from assistive technology.
 
-<!-- ✅ Using aria-label -->
-<button aria-label="Open menu">
-  <svg aria-hidden="true"><!-- menu icon --></svg>
+```html
+<button type="button" aria-label="Open menu">
+  <span aria-hidden="true">☰</span>
 </button>
 
-<!-- ✅ Using visually hidden text -->
-<button>
-  <svg aria-hidden="true"><!-- menu icon --></svg>
+<button type="button">
+  <span aria-hidden="true">☰</span>
   <span class="visually-hidden">Open menu</span>
 </button>
 ```
@@ -86,18 +84,13 @@ Give icon buttons an accessible name.
 }
 ```
 
-**Don't rely on color alone:**
-```html
-<!-- Incorrect: Only color indicates error -->
-<input class="error-border">
-<style>.error-border { border-color: red; }</style>
+A red border alone cannot tell everyone what failed. Label the field and associate it with the error text.
 
-<!-- Color, text, and a programmatically associated label -->
+```html
 <div class="field-error">
   <label for="contact-email">Email</label>
   <input id="contact-email" type="email" aria-invalid="true" aria-describedby="email-error">
   <span id="email-error" class="error-message">
-    <svg aria-hidden="true"><!-- error icon --></svg>
     Please enter a valid email address
   </span>
 </div>
@@ -105,8 +98,9 @@ Give icon buttons an accessible name.
 
 ### Media alternatives (1.2)
 
+Provide captions and a described version for video. Include a transcript for audio.
+
 ```html
-<!-- Video with captions -->
 <video controls>
   <source src="video.mp4" type="video/mp4">
   <track kind="captions" src="captions.vtt" srclang="en" label="English" default>
@@ -115,7 +109,6 @@ Give icon buttons an accessible name.
 
 <a href="video-described.mp4">Watch the version with audio description</a>
 
-<!-- Audio with transcript -->
 <audio controls>
   <source src="podcast.mp3" type="audio/mp3">
 </audio>
@@ -163,9 +156,9 @@ button:focus-visible {
 ```html
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header><!-- navigation --></header>
+  <header><nav><a href="/">Home</a></nav></header>
   <main id="main-content" tabindex="-1">
-    <!-- main content -->
+    <h1>Products</h1>
   </main>
 </body>
 ```
@@ -216,21 +209,18 @@ function showSessionWarning() {
 
 ### Page language (3.1.1)
 
+Identify the page language on the root element and mark language changes within the page.
+
 ```html
-<!-- Incorrect: No language specified -->
-<html>
-
-<!-- ✅ Language specified -->
 <html lang="en">
-
-<!-- ✅ Language changes within page -->
 <p>The French word for hello is <span lang="fr">bonjour</span>.</p>
 ```
 
 ### Consistent navigation (3.2.3)
 
+Keep repeated navigation links in a consistent order across pages.
+
 ```html
-<!-- Navigation should be consistent across pages -->
 <nav aria-label="Main">
   <ul>
     <li><a href="/" aria-current="page">Home</a></li>
@@ -242,21 +232,17 @@ function showSessionWarning() {
 
 ### Form labels (3.3.2)
 
-```html
-<!-- Incorrect: No label association -->
-<input type="email" placeholder="Email">
+A placeholder disappears during input. Use a visible label with a matching `for` and `id`, or wrap the input in the label.
 
-<!-- ✅ Explicit label -->
+```html
 <label for="email">Email address</label>
 <input type="email" id="email" name="email"
        autocomplete="email" required>
 
-<!-- ✅ Implicit label -->
 <label>
   Email address
   <input type="email" name="email" autocomplete="email" required>
 </label>
-
 ```
 
 Connect visible help text to its field with `aria-describedby`.
@@ -270,8 +256,9 @@ Connect visible help text to its field with `aria-describedby`.
 
 ### Error handling (3.3.1, 3.3.3)
 
+After validation, mark the invalid field and associate the corrective message with it.
+
 ```html
-<!-- State after validation identifies an invalid email address -->
 <form id="contact-form" novalidate>
   <label for="email">Email</label>
   <input type="email" id="email" name="email" required
@@ -294,42 +281,33 @@ function focusFirstInvalidField(form) {
 
 WCAG 2.2 removed 4.1.1 Parsing. Validate markup because broken structure can still violate other criteria. Do not report 4.1.1 as a 2.2 failure.
 
+Check for duplicate IDs and nested interactive controls. Both occur in this invalid example.
+
 ```html
-<!-- Incorrect: Duplicate IDs -->
 <div id="content">...</div>
 <div id="content">...</div>
+<a href="/"><button>Home</button></a>
+```
 
-<!-- Incorrect: Invalid nesting -->
-<a href="/"><button>Click</button></a>
+Give each region its own ID and use one link for navigation.
 
-<!-- ✅ Unique IDs -->
+```html
 <div id="main-content">...</div>
 <div id="sidebar-content">...</div>
-
-<!-- ✅ Proper nesting -->
-<a href="/" class="button-link">Click</a>
+<a href="/" class="button-link">Home</a>
 ```
 
 ### ARIA usage (4.1.2)
 
-**Prefer native elements:**
+Native buttons and checkboxes supply keyboard behavior that a role alone cannot provide.
+
 ```html
-<!-- Incorrect: ARIA role on div -->
-<div role="button" tabindex="0">Click me</div>
-
-<!-- ✅ Native button -->
-<button>Click me</button>
-
-<!-- Incorrect: ARIA checkbox -->
-<div role="checkbox" aria-checked="false">Option</div>
-
-<!-- ✅ Native checkbox -->
+<button type="button">Save</button>
 <label><input type="checkbox"> Option</label>
 ```
 
 The markup below shows the selected tab. Add arrow-key navigation and roving tabindex. Update selection and panel visibility together.
 ```html
-<!-- Custom tabs component -->
 <div role="tablist" aria-label="Product information">
   <button role="tab" id="tab-1" aria-selected="true"
           aria-controls="panel-1">Description</button>
@@ -337,25 +315,20 @@ The markup below shows the selected tab. Add arrow-key navigation and roving tab
           aria-controls="panel-2" tabindex="-1">Reviews</button>
 </div>
 <div role="tabpanel" id="panel-1" aria-labelledby="tab-1">
-  <!-- Panel content -->
+  Product description
 </div>
 <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
-  <!-- Panel content -->
+  Product reviews
 </div>
 ```
 
 ### Live regions (4.1.3)
 
-```html
-<!-- Status updates -->
-<div id="polite-announcer" role="status">
-  <!-- Content updates announced to screen readers -->
-</div>
+Create the empty regions before sending updates. Use `status` for routine messages and reserve `alert` for urgent interruptions.
 
-<!-- Urgent alerts -->
-<div id="assertive-announcer" role="alert">
-  <!-- Interrupts current announcement -->
-</div>
+```html
+<div id="polite-announcer" role="status"></div>
+<div id="assertive-announcer" role="alert"></div>
 ```
 
 ```javascript
