@@ -185,7 +185,7 @@ dialog.add_responses(&[
     ("delete", "Delete"),
 ]);
 dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
-dialog.set_default_response("cancel");
+dialog.set_default_response(Some("cancel"));
 dialog.set_close_response("cancel");
 
 let sender = sender.clone();

@@ -51,13 +51,13 @@ This older recipe uses HSL channels without the `hsl()` wrapper. Keep it only fo
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 16.3% 44%;
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84.2% 40%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --input: 215.4 16.3% 44%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
   }
@@ -67,30 +67,49 @@ This older recipe uses HSL channels without the `hsl()` wrapper. Keep it only fo
     --foreground: 210 40% 98%;
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
-    /* ... remaining dark overrides */
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --secondary: 217 33% 18%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 18%;
+    --muted-foreground: 215 20% 75%;
+    --accent: 217 33% 18%;
+    --accent-foreground: 210 40% 98%;
+    --border: 217 33% 18%;
+    --input: 215 20% 65%;
+    --ring: 210 40% 98%;
   }
 }
 ```
 
-Usage in `tailwind.config.ts`:
+Merge these entries into the existing Tailwind v3 theme. This excerpt maps the button and badge colors.
+Keep the opacity placeholder for hover utilities. Recheck contrast against the rendered surface when using translucent fills.
 
 ```ts
-theme: {
-  extend: {
-    colors: {
-      background: "hsl(var(--background))",
-      foreground: "hsl(var(--foreground))",
-      primary: {
-        DEFAULT: "hsl(var(--primary))",
-        foreground: "hsl(var(--primary-foreground))",
-      },
-      // ...
-    },
-    borderRadius: {
-      lg: "var(--radius)",
-      md: "calc(var(--radius) - 2px)",
-      sm: "calc(var(--radius) - 4px)",
-    },
+const color = (name: string) => "hsl(var(--" + name + ") / <alpha-value>)"
+const pair = (name: string) => ({
+  DEFAULT: color(name),
+  foreground: color(name + "-foreground"),
+})
+
+const extend = {
+  colors: {
+    background: color("background"),
+    foreground: color("foreground"),
+    primary: pair("primary"),
+    secondary: pair("secondary"),
+    destructive: pair("destructive"),
+    muted: pair("muted"),
+    accent: pair("accent"),
+    input: color("input"),
+    ring: color("ring"),
+  },
+  borderRadius: {
+    lg: "var(--radius)",
+    md: "calc(var(--radius) - 2px)",
+    sm: "calc(var(--radius) - 4px)",
   },
 }
 ```
@@ -538,7 +557,7 @@ The pattern: **Server component fetches data, passes to client component as seri
 
 CVA lets you define component variants declaratively, replacing sprawling conditional class logic:
 
-```ts
+```tsx
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 

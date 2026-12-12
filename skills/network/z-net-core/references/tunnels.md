@@ -4,10 +4,11 @@
 
 - key pairs are Curve25519: each peer holds a private key and publishes its public key — the private key never leaves the device; config files holding one need locked-down permissions (`chmod 600`) and must never land in a public repo
 - set `umask 077` before generating files with `wg genkey | tee privatekey | wg pubkey > publickey` — the private key is the file that stays secret; the public key is the one exchanged with peers
-- a config is `[Interface]` (this peer's own private key, address, listen port, DNS) plus one or more `[Peer]` blocks (that peer's public key, endpoint, `AllowedIPs`, optional `PersistentKeepalive`) — the shape is symmetric, each side configures the other as a peer
-- `AllowedIPs` does two jobs at once: it's both the routing-table entry for what goes into the tunnel and the cryptokey-routing filter for what's accepted as coming from a given peer. A peer's `AllowedIPs` must match its actual assigned address(es) — too broad and it can spoof traffic for ranges it shouldn't own, too narrow and legitimate traffic gets dropped as unrecognized
-- site-to-site: `AllowedIPs` = the peer's whole subnet. Full-tunnel client: `AllowedIPs = 0.0.0.0/0, ::/0`. Split-tunnel client: list only the specific subnets that should route through the tunnel
-- `PersistentKeepalive = 25` (seconds) is needed on any peer behind NAT that doesn't itself initiate outbound-only connections — without it, the NAT mapping times out (typically 30s+) and the far side can't reach back in until the near side sends traffic again
+- Put the local private key and optional listen port in `[Interface]`. Each `[Peer]` identifies a remote public key, allowed prefixes and optional endpoint.
+- Check host routing first. Once traffic reaches the WireGuard interface, [AllowedIPs](https://man7.org/linux/man-pages/man8/wg.8.html) selects an outgoing peer by destination and checks incoming source addresses.
+- Limit each peer to its assigned addresses and routed subnets. A full-tunnel client can assign `0.0.0.0/0, ::/0` to its gateway.
+- On Linux, [wg-quick](https://man7.org/linux/man-pages/man8/wg-quick.8.html) normally derives host routes from these prefixes. `Table = off` disables automatic route creation. Check policy rules and the selected route for each address family.
+- Enable keepalives when an idle NAT or firewall mapping must remain reachable. [25 seconds](https://www.wireguard.com/quickstart/) is a starting point.
 - WireGuard is stateless about roaming: a peer's endpoint address updates automatically the moment a valid handshake arrives from a new source — that's what makes it survive a client's Wi-Fi-to-cellular switch without reconnecting, but it also means two peers behind separate NATs with neither holding a stable public endpoint can't establish a session without a relay or a rendezvous point
 - WireGuard has no universal protocol MTU of 1420. Configuration tools can derive an interface MTU from the route and overhead; inspect the actual interface and path. Test payload sizes before choosing an override.
 
@@ -31,7 +32,7 @@
 
 - a tunnel that only handles IP traffic but leaves the OS resolver pointed at the ISP's DNS leaks every hostname looked up outside the tunnel, even though the actual connection may end up going through it
 - IPv6 is a common blind spot: a config that tunnels IPv4 correctly but doesn't handle IPv6 (either tunneling it too or disabling it) leaks over IPv6 whenever the destination and path both support it — "no DNS leak" tested only over IPv4 isn't verified
-- fix at the source: push the tunnel's own DNS server via the tunnel config (WireGuard `DNS =`, or a proxy's own DNS-over-tunnel setting) rather than trying to firewall off port 53 after the fact
+- Configure the client resolver locally. Linux `wg-quick` handles `Address` and applies `DNS` through `resolvconf`. WireGuard peers do not push resolver settings. Check the client manager and the route to each resolver.
 - transparent DNS interception (redirecting all port-53 traffic to the tunnel's resolver regardless of what the client asked for) is a stronger backstop than trusting every client to be configured correctly, at the cost of breaking clients that hardcode a specific DNS server and expect to reach it directly
 - verify with a DNS-leak test that reports the resolver actually used, not just whether traffic is tunneled — the two questions have different answers when DNS is misconfigured
 

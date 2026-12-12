@@ -31,4 +31,5 @@ Surface contradictions as they appear. Stop when another answer would not change
 
 List decisions, assumptions, and unresolved items separately. Trace each fact to source or user input.
 Identify the next useful artifact when appropriate. Start further work only when requested.
-Use [[z-grill-with-docs]] for durable records, [[z-design-brief]] for UI behavior, and [[z-to-prd]] for product requirements.
+Keep clarification in chat unless the user requests a document. Use [[z-grill-with-docs]] for requested glossary or decision updates.
+Use [[z-design-brief]] for UI behavior and [[z-to-prd]] for product requirements.
