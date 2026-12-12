@@ -1,12 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "PE3",
+      "severity": "HIGH",
       "path": "SKILL.md",
-      "message": "*access*tokens*",
+      "fingerprint": "6698dfdb4f618b0703a2642a26337b970ed1d895e336e3ae03d486d67ead65ea",
       "reason": "reviewed 2026-10-13: The finding is the title of the official npm documentation link; it reads no credentials."
     }
-  ],
-  "fingerprints": []
+  ]
 }

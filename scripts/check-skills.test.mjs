@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { discoverCatalog } from "./catalog.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const scripts = ["check-skills.mjs", "list-skills.mjs", "frontmatter.mjs"];
+const scripts = ["check-skills.mjs", "list-skills.mjs", "catalog.mjs", "frontmatter.mjs"];
 
 function fixture(t, metadata, body = "# Fixture\n", resources = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "skills-check-"));
+  const dir = mkdtempSync(join(tmpdir(), "skills check-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, "scripts"));
   for (const script of scripts) cpSync(join(root, "scripts", script), join(dir, "scripts", script));
@@ -37,6 +38,70 @@ test("catalog metadata and resource links pass the CLI", () => {
   const result = run(root);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /^OK: \d+ skills checked,/);
+});
+
+test("the scanner inventory and listing use the same paths in a checkout with spaces", (t) => {
+  const dir = fixture(t, "name: z-fixture\ndescription: Fixture");
+  const second = join(dir, "skills", "other", "z-another");
+  mkdirSync(second, { recursive: true });
+  writeFileSync(join(second, "SKILL.md"), "---\nname: z-another\ndescription: Second\n---\n");
+  const { skills } = discoverCatalog(dir);
+  assert.deepEqual([...skills.keys()], ["z-another", "z-fixture"]);
+  const result = run(dir, "list-skills.mjs");
+  assert.equal(result.status, 0, result.stderr);
+  const listed = result.stdout.trim().split("\n").map((row) => {
+    const [name, path] = row.split("\t");
+    return [name, dirname(join(dir, path))];
+  });
+  assert.deepEqual(listed, [...skills]);
+});
+
+test("invalid catalog layouts fail discovery, validation and listing", async (t) => {
+  const cases = [
+    ["empty catalog", (dir) => rmSync(join(dir, "engineering"), { recursive: true }), /empty catalog/],
+    ["missing entry", (dir) => mkdirSync(join(dir, "engineering", "z-empty")), /missing SKILL.md/],
+    ["nested skill", (dir) => {
+      const nested = join(dir, "engineering", "topic", "z-extra");
+      mkdirSync(nested, { recursive: true });
+      writeFileSync(join(nested, "SKILL.md"), "---\nname: z-extra\ndescription: Extra\n---\n");
+    }, /expected skills\/<domain>/],
+    ["duplicate name", (dir) => cpSync(join(dir, "engineering"), join(dir, "other"), { recursive: true }),
+      /duplicate skill name/],
+    ["domain cycle", (dir) => symlinkSync(dir, join(dir, "loop"), "dir"), /symlink/],
+    ["external resource", (dir) => symlinkSync(join(dir, "..", "scripts", "frontmatter.mjs"),
+      join(dir, "engineering", "z-fixture", "helper.mjs")), /symlink/],
+  ];
+  for (const [label, change, diagnostic] of cases) {
+    await t.test(label, (t) => {
+      const dir = fixture(t, "name: z-fixture\ndescription: Fixture");
+      change(join(dir, "skills"));
+      assert.throws(() => discoverCatalog(dir), diagnostic);
+      for (const script of ["check-skills.mjs", "list-skills.mjs"]) {
+        const result = run(dir, script);
+        assert.equal(result.status, 1, result.stdout);
+        assert.match(result.stderr, diagnostic);
+        assert.equal(result.stdout, "");
+      }
+    });
+  }
+});
+
+test("a SKILL.md in a resource directory cannot become a second entry point", (t) => {
+  const dir = fixture(t, "name: z-fixture\ndescription: Fixture", "# Fixture\n", {
+    "references/z-extra/SKILL.md": "---\nname: z-extra\ndescription: Extra\n---\n",
+  });
+  assert.throws(() => discoverCatalog(dir), /expected skills\/<domain>/);
+});
+
+test("home directory file URIs are personal markers and lowercase API routes are allowed", (t) => {
+  for (const target of ["file:///home/example/test.md", "file://localhost/Users/example/test.md"]) {
+    const dir = fixture(t, "name: z-fixture\ndescription: Fixture", `[source](${target})`);
+    const result = run(dir);
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stderr, /forbidden personal marker/);
+  }
+  const result = run(fixture(t, "name: z-fixture\ndescription: Fixture", "GET /users/me"));
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test("supported string forms agree between check and list", async (t) => {

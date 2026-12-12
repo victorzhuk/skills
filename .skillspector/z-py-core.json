@@ -1,12 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "PE3",
+      "severity": "HIGH",
       "path": "references/fastapi.md",
-      "message": "*.env\"*",
-      "reason": "reviewed 2026-09-26"
+      "fingerprint": "f4dcb49209023f7c4b88858ff5a6ade5db8a3d77b9edae74b56fb6c98bf377b1",
+      "reason": "A Pydantic settings class illustrates local configuration loading. The example contains no live environment values."
     }
-  ],
-  "fingerprints": []
+  ]
 }

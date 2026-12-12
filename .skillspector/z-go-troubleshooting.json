@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "id": "static_parse_limit",
+      "severity": "LIMIT",
+      "path": "SKILL.md",
+      "fingerprint": "b97fd1b7086d7a84ff1720bbb79f07747fcfd5f331605ca0a14be26d08c2d05d",
+      "reason": "Reviewed diagnostic commands and Go route strings. The profiling listener binds to loopback. Attaching a debugger requires a supplied process ID."
+    }
+  ]
+}

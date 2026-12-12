@@ -1,18 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
-      "id": "EA4",
+      "id": "static_parse_limit",
+      "severity": "LIMIT",
       "path": "SKILL.md",
-      "message": "*loop*forever*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "OH3",
-      "path": "references/brokers.md",
-      "message": "*no*size*limit*",
-      "reason": "reviewed 2026-09-26"
+      "fingerprint": "e1572e37e6bbd8c5a6107ec6ba5a5aef7e31c170c57b702c62c2da942f17295e",
+      "reason": "Reviewed outbox examples. The shell parser encounters Go raw strings containing SQL positional parameters. Queries use bound arguments in example transactions."
     }
-  ],
-  "fingerprints": []
+  ]
 }

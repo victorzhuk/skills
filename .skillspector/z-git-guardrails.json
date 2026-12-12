@@ -1,24 +1,26 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "TM1",
-      "path": "SKILL.md",
-      "message": "*git*reset*--hard*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "TM1",
+      "severity": "HIGH",
       "path": "scripts/test_check_git.py",
-      "message": "*git*push*origin*main\",*\"git*-C*/tmp*push*origin*main\",*\"git*-C*'/tmp/repo*with*spaces'*--no-pager*push\",*\"git*-c*advice.pushUpdateRejected=false*push\",*",
+      "fingerprint": "51384b90ff37a81203a518addbc2fb0f9f13512a41b80869341dffb7c7289388",
       "reason": "reviewed 2026-10-13: literal negative-test input passed to the parser; no destructive Git operation is executed"
     },
     {
       "id": "TM1",
+      "severity": "HIGH",
+      "path": "SKILL.md",
+      "fingerprint": "e9be5234d8f597151bcab08b46478e6bb077213e3eb9e009d296ee341d6dd684",
+      "reason": "This list documents commands blocked by the literal Git filter. The command appears as inline text only."
+    },
+    {
+      "id": "TM1",
+      "severity": "HIGH",
       "path": "scripts/test_check_git.py",
-      "message": "*git*reset*--hard*",
+      "fingerprint": "15705f1999b8eb583854df25f552326cf2593ba1330c55af15b74a44a6c785d0",
       "reason": "reviewed 2026-10-13: literal negative-test input passed to the parser; no destructive Git operation is executed"
     }
-  ],
-  "fingerprints": []
+  ]
 }

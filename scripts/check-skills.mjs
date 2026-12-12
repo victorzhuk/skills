@@ -1,62 +1,38 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { frontmatter } from "./frontmatter.mjs";
+import { discoverCatalog } from "./catalog.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const skillsRoot = join(root, "skills");
 const forbidden = [
-  /(^|[\s`'"=(,\[{])\/home\/[^\s`'"]+/,
-  /(^|[\s`'"=(,\[{])\/Users\/[^\s`'"]+/,
+  /(^|[\s`'"=(,\[{]|file:(?:\/\/[^/\s]*)?)\/(?:home|Users)\/[^\s`'"]+/,
   /(~|\$HOME|\$\{HOME\})\/\.agents\/references/,
   /rules\/commits\.md/,
 ];
 
-function walk(dir) {
-  const out = [];
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) out.push(...walk(path));
-    else out.push(path);
-  }
-  return out;
+let catalog;
+try {
+  catalog = discoverCatalog(root);
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
 }
-
-const files = walk(skillsRoot);
-const skillFiles = files.filter((file) => basename(file) === "SKILL.md");
-const names = new Set();
+const { skills, files, rows } = catalog;
 const errors = [];
 const descCap = 600;
 const descBudget = 43000;
 let descTotal = 0;
 
-for (const file of skillFiles) {
+for (const { file, description } of rows) {
   const rel = relative(root, file);
-  let meta;
-  try {
-    meta = frontmatter(readFileSync(file, "utf8"));
-  } catch (err) {
-    errors.push(`${rel}: ${err.message}`);
-    continue;
+  if (description.length > descCap) {
+    errors.push(`${rel}: description is ${description.length} chars, house cap ${descCap} (spec max 1024)`);
   }
-  if (!/^z-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(meta.name)) {
-    errors.push(`${rel}: invalid z-* skill name ${meta.name}`);
-  }
-  if (meta.name.length > 64) errors.push(`${rel}: name exceeds 64 chars`);
-  if (!meta.description.trim()) errors.push(`${rel}: missing description`);
-  if (meta.description.length > descCap) {
-    errors.push(`${rel}: description is ${meta.description.length} chars, house cap ${descCap} (spec max 1024)`);
-  }
-  descTotal += meta.description.length;
-  if (/[<>]/.test(meta.description)) {
+  descTotal += description.length;
+  if (/[<>]/.test(description)) {
     errors.push(`${rel}: description contains an angle bracket (< or >) — the Claude app rejects XML tags in descriptions; use {placeholder} or reword`);
   }
-  if (basename(dirname(file)) !== meta.name) {
-    errors.push(`${rel}: directory basename must match frontmatter name`);
-  }
-  if (names.has(meta.name)) errors.push(`${rel}: duplicate skill name ${meta.name}`);
-  names.add(meta.name);
 }
 
 for (const file of files) {
@@ -82,7 +58,7 @@ function prose(text) {
   }).join("\n");
 }
 
-for (const skill of skillFiles) {
+for (const { file: skill } of rows) {
   const skillRoot = dirname(skill);
   const pending = [skill];
   const seen = new Set();
@@ -98,7 +74,7 @@ for (const skill of skillFiles) {
     ];
     for (const { target, wiki } of targets) {
       if (wiki && /^z-[^/]+$/.test(target)) {
-        if (!names.has(target)) errors.push(`${relative(root, file)}: unresolved z-skill link [[${target}]]`);
+        if (!skills.has(target)) errors.push(`${relative(root, file)}: unresolved z-skill link [[${target}]]`);
         continue;
       }
       if (/^(?:[a-z][a-z0-9+.-]*:|[/#~])/i.test(target)) continue;
@@ -137,4 +113,4 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`OK: ${skillFiles.length} skills checked, ${descTotal}/${descBudget} description chars.`);
+console.log(`OK: ${skills.size} skills checked, ${descTotal}/${descBudget} description chars.`);
