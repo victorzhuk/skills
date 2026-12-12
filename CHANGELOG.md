@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+### Minor Changes
+
+- [`6e7a8e5`](https://github.com/victorzhuk/skills/commit/6e7a8e53cf6ecdaa1d69b68e4af8d1938661ab9c) Thanks [@victorzhuk](https://github.com/victorzhuk)! - Add Pike's programming rules and resource saturation diagnostics. Correct deployment, API, migration and testing examples. Expand guidance on module boundaries, retries, event ordering and tail latency.
+
 ## 0.16.1
 
 ### Patch Changes
