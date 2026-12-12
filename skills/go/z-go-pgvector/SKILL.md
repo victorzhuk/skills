@@ -18,11 +18,13 @@ CREATE EXTENSION IF NOT EXISTS vector;
 CREATE TABLE items (
     id      bigserial PRIMARY KEY,
     content text      NOT NULL,
-    embedding vector(1536)  -- dimension must match your model's output
+    embedding vector(1536) CHECK (vector_norm(embedding) > 0)
 );
 ```
 
 Check the model and dimension at each write and query. Plan a migration when existing vectors use a different dimension or model.
+This schema allows missing embeddings during backfill. Exclude them before scanning distance into `float64`.
+For cosine distance, reject zero vectors at ingestion and before querying. [Index eligibility](https://github.com/pgvector/pgvector#troubleshooting)
 
 ## Encoding []float32 for a query
 
@@ -92,6 +94,7 @@ operator (see Index trade-off below).
 SELECT id, content,
        embedding <=> $1 AS distance
 FROM items
+WHERE embedding IS NOT NULL
 ORDER BY distance
 LIMIT $2
 ```
@@ -107,6 +110,7 @@ func Search(ctx context.Context, db *pgxpool.Pool, embedding []float32, k int) (
     rows, err := db.Query(ctx,
         `SELECT id, content, embedding <=> $1 AS distance
          FROM items
+         WHERE embedding IS NOT NULL
          ORDER BY distance
          LIMIT $2`,
         pgvector.NewVector(embedding), k)
@@ -198,6 +202,8 @@ determines which query distance operator the index supports. Check that the sele
 See [pgvector filtering](https://github.com/pgvector/pgvector#filtering) for iterative scans and version-specific requirements.
 
 ## Verification
+
+Compare exact and indexed search during backfill. With fewer than k valid rows, require only populated vectors and finite distances.
 
 ```sh
 # extension present

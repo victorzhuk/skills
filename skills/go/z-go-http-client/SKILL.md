@@ -16,7 +16,7 @@ Bound each outbound operation by its contract. Define time, connection, and resp
 | Response body | close on every path | optionally drain a bounded remainder for connection reuse |
 | Retry | idempotent methods, exponential backoff + jitter, bounded by ctx | POST needs a server-honored idempotency key first |
 | Circuit breaker | skip it | one dependency, called from many paths, fails often enough that retries pile up load on it |
-| Instrumentation | `otelhttp.NewTransport` wrapping the tuned transport | always, once the service ships to production |
+| Instrumentation | Instrument requests with telemetry-safe URLs | Use manual spans for paths or queries containing secrets |
 
 ## Request deadlines
 
@@ -204,6 +204,12 @@ Test 200 and 503 with a counting closer. Require one close per body and no respo
 
 ## Instrument the client
 
+Check [HTTP span attributes](https://opentelemetry.io/docs/specs/semconv/http/http-spans/) before enabling automatic instrumentation.
+Even successful calls can expose credentials in `url.full`. Route token-bearing requests through a dedicated uninstrumented transport.
+For [[z-go-telegram-bot]], record only the fixed method, status and duration on a manual span.
+
+For a dependency with telemetry-safe URLs and errors, wrap the tuned transport.
+
 ```go
 transport := http.DefaultTransport.(*http.Transport).Clone()
 transport.MaxIdleConnsPerHost = 100
@@ -213,7 +219,8 @@ client := &http.Client{
 }
 ```
 
-Wrap the configured transport in `otelhttp.NewTransport`. It adds tracing, context propagation, and metrics while retaining pool settings. See [[z-go-observability]] for exporters.
+Verify that ordinary calls still emit traces. Check logs, exported spans, events and metrics for synthetic secrets on success and failure.
+See [[z-go-observability]] for exporters.
 
 ## Test outbound clients against httptest.Server, not the real dependency
 

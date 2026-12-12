@@ -142,23 +142,30 @@ func streamToClient(ctx context.Context, w http.ResponseWriter, writeTimeout tim
         return errors.New("write timeout must be positive")
     }
     controller := http.NewResponseController(w)
-    if err := controller.SetWriteDeadline(time.Now().Add(writeTimeout)); err != nil {
-        return fmt.Errorf("set stream write deadline: %w", err)
-    }
-    w.Header().Set("Content-Type", "text/event-stream")
-    w.Header().Set("Cache-Control", "no-cache")
-    w.WriteHeader(http.StatusOK)
-
-    return emit(func(ev event) error {
-        select {
-        case <-ctx.Done():
-            return ctx.Err()
-        default:
+    write := func(send func() error) error {
+        if err := ctx.Err(); err != nil {
+            return err
         }
-        if err := controller.SetWriteDeadline(time.Now().Add(writeTimeout)); err != nil {
+        deadline := time.Now().Add(writeTimeout)
+        if end, ok := ctx.Deadline(); ok && end.Before(deadline) {
+            deadline = end
+        }
+        if err := controller.SetWriteDeadline(deadline); err != nil {
             return fmt.Errorf("set stream write deadline: %w", err)
         }
-        return emitSSE(w, ev)
+        if err := send(); err != nil {
+            return err
+        }
+        return controller.SetWriteDeadline(time.Time{})
+    }
+
+    w.Header().Set("Content-Type", "text/event-stream")
+    w.Header().Set("Cache-Control", "no-cache")
+    if err := write(controller.Flush); err != nil {
+        return fmt.Errorf("flush stream headers: %w", err)
+    }
+    return emit(func(ev event) error {
+        return write(func() error { return emitSSE(w, ev) })
     })
 }
 ```
@@ -168,7 +175,9 @@ defines, and a terminal `error` event for a failure — the client's `EventSourc
 equivalent) dispatches on `event.type` instead of parsing a sentinel out of `data`.
 
 Close the client's `EventSource` after the terminal event. Bind reconnections to an operation identity before replaying any output.
-Use Go 1.20+ response-controller support for per-write deadlines. Check middleware support and the deployment's slow-client policy.
+Use a bounded stream context. Flushing headers commits HTTP 200. Complete authorization and preflight checks first.
+Clear the [write deadline](https://pkg.go.dev/net/http#ResponseController.SetWriteDeadline) after each successful flush, including headers.
+Apply separate first-token, upstream idle and total limits. Check middleware support and the deployment's slow-client policy.
 Cancel upstream work after a write or flush fails. Bound stream lifetime, tokens, tool calls, retries, and spending across providers.
 An interrupted connection can prevent the terminal event from reaching the client.
 Configure `X-Accel-Buffering` only for an ingress that uses it.
@@ -191,4 +200,6 @@ curl --max-time 60 -N -H "Accept: text/event-stream" http://localhost:8080/api/v
 ```
 
 Interrupt a stream after a token and a completed tool call. Verify recovery duplicates neither the output nor the external action.
+On HTTP/1.1 and HTTP/2, pause before and between tokens beyond the write budget but within the upstream limits.
+Verify delivery to a responsive client and bounded termination for a stalled reader.
 Test forged roles/history, unauthorized conversation access, malformed event names, failed writes/flushes, slow clients, and exhausted limits across retries/fallbacks. Include split-chunk Markdown injection and malicious retrieved/tool content. Assert that protected actions and outbound requests remain denied, rather than grading only the model's refusal text.

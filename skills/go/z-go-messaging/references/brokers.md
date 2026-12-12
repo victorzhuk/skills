@@ -172,20 +172,46 @@ if err != nil {
     return fmt.Errorf("create consumer: %w", err)
 }
 
+work, cancel := context.WithCancel(context.WithoutCancel(ctx))
+defer cancel()
 consCtx, err := consumer.Consume(func(msg jetstream.Msg) {
-    if err := handle(ctx, msg); err != nil {
-        _ = msg.Nak()
-        return
+    attempt, finish := context.WithTimeout(work, handlerTimeout)
+    defer finish()
+    var ackErr error
+    if err := handle(attempt, msg); err != nil {
+        ackErr = msg.NakWithDelay(retryDelay)
+    } else {
+        ackErr = msg.Ack()
     }
-    _ = msg.Ack()
+    if ackErr != nil {
+        slog.Error("order acknowledgment failed", "error", ackErr)
+    }
 })
 if err != nil {
     return fmt.Errorf("start consume: %w", err)
 }
-defer consCtx.Stop()
+closed := consCtx.Closed()
+select {
+case <-closed:
+    return errors.New("orders consumer stopped unexpectedly")
+case <-ctx.Done():
+    consCtx.Drain()
+}
+select {
+case <-closed:
+    return nc.FlushTimeout(flushTimeout)
+case <-time.After(drainTimeout):
+    cancel()
+    return errors.New("orders consumer drain timed out")
+}
 ```
 
-`AckExplicitPolicy` + `MaxDeliver` gives commit-after-process and bounded redelivery in one config block — no separate retry-counter plumbing needed, unlike Kafka.
+Use a service lifecycle context for `ctx`. This Go 1.21+ example lets bounded handlers finish during shutdown.
+Set positive timeout and retry budgets. Bound handler duration below the acknowledgment window or renew it during long jobs.
+Classify permanent failures inside `handle`. Acknowledge them only after durable disposition.
+Use [NakWithDelay](https://pkg.go.dev/github.com/nats-io/nats.go/jetstream#Msg) for retryable failures. A plain `Nak` bypasses consumer backoff.
+Test redelivery spacing, delivery-limit advisories, acknowledgment errors and shutdown with buffered messages.
+On drain timeout, expect redelivery. Join remaining handlers before releasing their dependencies.
 
 ## Versions checked
 

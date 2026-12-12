@@ -35,12 +35,14 @@ Break the chain and cancellation stops propagating:
 ```go
 // bad — new root context, client disconnect ignored
 func (s *OrderService) Create(ctx context.Context, o Order) error {
-    return s.db.ExecContext(context.Background(), query, o.ID)
+    _, err := s.db.ExecContext(context.Background(), query, o.ID)
+    return err
 }
 
 // good
 func (s *OrderService) Create(ctx context.Context, o Order) error {
-    return s.db.ExecContext(ctx, query, o.ID)
+    _, err := s.db.ExecContext(ctx, query, o.ID)
+    return err
 }
 ```
 

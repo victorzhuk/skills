@@ -32,7 +32,7 @@ Use the installed version's help for flags. These are common raw fallbacks only 
 | Prettier | `prettier --check <paths>` | `prettier --write <paths>` |
 | Ruff | `ruff check <paths>`, `ruff format --check <paths>` | `ruff check --fix <paths>`, `ruff format <paths>` |
 | Black | `black --check <paths>` | `black <paths>` |
-| Go | `gofmt -l <files>` and the project's linter or vet target | `gofmt -w <files>` |
+| Go | Require exit 0 and empty stdout from `gofmt -l <files>`. Also run the project's linter or vet target. | `gofmt -w <files>` |
 | Rust | scoped repository rustfmt/clippy targets | corresponding format target |
 
 Check which packages and targets Cargo will inspect. State any required package-level checks when the request names a single file.
