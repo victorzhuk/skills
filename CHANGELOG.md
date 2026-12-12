@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.2
+
+### Patch Changes
+
+- [#6](https://github.com/victorzhuk/skills/pull/6) [`c8c1233`](https://github.com/victorzhuk/skills/commit/c8c123375559682c4631db36576cd5f8fe5585d6) Thanks [@victorzhuk](https://github.com/victorzhuk)! - Protect token-bearing HTTP calls, preserve tenant IDs and streaming deadlines, and correct health probes, release checks, Git filtering and UI examples. Improve standalone installs, validate the same skills across checks, and require tests and scanning before tagging.
+  The API health probe requires Bash, curl 8.4+ and jq. To accept a reviewed scan exception, use `npm run scan -- --accept z-name FINGERPRINT --reason "Review rationale"`. Each approval covers one finding or parser limit.
+
 ## 0.17.1
 
 ### Patch Changes
