@@ -1,12 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "PE3",
+      "severity": "HIGH",
       "path": "SKILL.md",
-      "message": "*.env'*",
-      "reason": "reviewed 2026-09-26"
+      "fingerprint": "87d1b1177ad5166f786b038bb9f82a1739aea5dd7697f406a23ced1cad1d8ba9",
+      "reason": "The Taskfile example names an environment file for local task execution. Its default action lists tasks and includes no secret values."
     }
-  ],
-  "fingerprints": []
+  ]
 }

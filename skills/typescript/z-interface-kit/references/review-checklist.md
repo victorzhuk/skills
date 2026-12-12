@@ -1,12 +1,13 @@
 # Pre-Delivery Review Checklist
 
-Extended 30-item checklist for UI implementation quality. Run through this before marking any UI task as complete.
+Select the checks relevant to the changed components, supported platforms and project requirements.
+Record observed user impact separately from optional styling suggestions.
 
 ## Typography (6 items)
 
-### 1. Font Smoothing Applied
-- **Check**: Root layout has `-webkit-font-smoothing: antialiased`
-- **How**: Inspect `<html>` or `<body>` computed styles
+### 1. Text Remains Legible
+- **Check**: Body and small text stay readable on supported platforms.
+- **How**: Compare rendering at default and increased text sizes with the project's font stack.
 - **Failing looks like**: Text appears heavy/blurry on macOS, especially at small sizes
 
 ### 2. Headings Use text-wrap: balance
@@ -25,7 +26,7 @@ Extended 30-item checklist for UI implementation quality. Run through this befor
 - **Failing looks like**: Content jumps horizontally as digits change width
 
 ### 5. Line Length Controlled
-- **Check**: Body text containers are capped at `max-width: 65ch`
+- **Check**: Keep long passages readable. Try `65ch` as a starting point.
 - **How**: Measure character count on a full-width line
 - **Failing looks like**: Text stretching edge-to-edge on wide monitors, hard to read
 
@@ -42,7 +43,7 @@ Extended 30-item checklist for UI implementation quality. Run through this befor
 - **Failing looks like**: `background: #3b82f6` instead of `bg-primary` or `var(--primary)`
 
 ### 8. WCAG AA Contrast Met
-- **Check**: Normal text ≥ 4.5:1, large text ≥ 3:1, UI components ≥ 3:1
+- **Check**: Normal text ≥ 4.5:1, large text ≥ 3:1. Check required control indicators and meaningful graphics at 3:1 against adjacent colors.
 - **How**: Run axe-core or Chrome DevTools contrast checker
 - **Failing looks like**: Light gray text on white background, low-contrast placeholders
 
@@ -109,6 +110,7 @@ Extended 30-item checklist for UI implementation quality. Run through this befor
 - **How**: Inspect transition/animation easing values
 - **Failing looks like**: Animations bypassing the project's easing tokens and feeling generic
 
+### 20. Staggered Entrances
 - **Check**: Multi-element entrances use a stagger when the project's motion spec calls for a cascade (conditional on the requested interaction)
 - **How**: Watch page load or section reveal — a spec'd stagger (e.g. 30-80ms) should cascade, not appear all at once
 - **Failing looks like**: A spec'd cascade appearing as one block, or an unrequested stagger added without a spec
@@ -145,9 +147,9 @@ Extended 30-item checklist for UI implementation quality. Run through this befor
 - **How**: Inspect the DOM — look for `<div onclick>` or `<span>` where buttons should be
 - **Failing looks like**: Divs with click handlers instead of buttons, missing landmarks
 
-### 27. ARIA Labels on Icon Buttons
-- **Check**: Every icon-only button has `aria-label` describing its action
-- **How**: Inspect icon buttons in DevTools or run axe-core
+### 27. Accessible Names on Icon Buttons
+- **Check**: Each icon button names its action through visually hidden text, `aria-labelledby` or `aria-label`.
+- **How**: Inspect the button's computed accessible name and check that decorative icons add no duplicate text.
 - **Failing looks like**: Screen reader announcing "button" with no context
 
 ### 28. Form Errors Accessible
@@ -171,7 +173,7 @@ Use this table to record results:
 
 | # | Item | Pass | Notes |
 |---|------|------|-------|
-| 1 | Font smoothing | | |
+| 1 | Text legibility | | |
 | 2 | text-wrap: balance | | |
 | 3 | text-wrap: pretty | | |
 | 4 | tabular-nums | | |
@@ -197,7 +199,7 @@ Use this table to record results:
 | 24 | Keyboard nav | | |
 | 25 | Focus rings | | |
 | 26 | Semantic HTML | | |
-| 27 | ARIA labels | | |
+| 27 | Accessible names | | |
 | 28 | Form errors | | |
 | 29 | Alt text | | |
 | 30 | Skip link | | |

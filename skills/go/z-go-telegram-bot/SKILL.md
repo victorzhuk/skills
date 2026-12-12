@@ -9,18 +9,34 @@ Use the project's client if it supports the required Bot API methods. Otherwise 
 
 ## Client
 
+Use a dedicated [Bot API](https://core.telegram.org/bots/api#making-requests) client with a plain transport.
+Telegram puts the token in the URL path. Automatic HTTP tracing can capture it in `url.full` even on success.
+Exclude these requests before instrumentation. Record manual spans with only the fixed method, status and duration.
+Check proxy logs and transport hooks too. See [[z-go-http-client]].
+
 ```go
 type Bot struct {
 	token  string
 	client *http.Client
 }
 
-func NewBot(token string, client *http.Client) *Bot {
-	return &Bot{token: token, client: client}
+func NewBot(token string, transport *http.Transport, timeout time.Duration) (*Bot, error) {
+	if token == "" || transport == nil || timeout <= 0 {
+		return nil, errors.New("invalid Telegram client configuration")
+	}
+	client := &http.Client{
+		Transport: transport,
+		Timeout:   timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+	return &Bot{token: token, client: client}, nil
 }
 ```
 
-Telegram puts the token in the URL path. Remove the URL from transport and request-construction error messages. Preserve the cause for `errors.Is` and `errors.As`. Log only the sanitized error and keep the wrapped cause out of logs. `URL.Redacted` only masks userinfo passwords.
+Remove the URL from transport and request-construction error messages. Preserve the cause for `errors.Is` and `errors.As`.
+Log only the sanitized message. Keep the wrapped cause out of logs and span events. `URL.Redacted` only masks userinfo passwords.
 
 ```go
 type transportError struct {
@@ -40,11 +56,12 @@ func safeTransportError(err error) error {
 }
 ```
 
-Check a nonempty token at configuration time. Test transport and URL-parse failures with a synthetic token and assert no returned message contains it.
+Use a synthetic token to test success, redirects, API rejection, transport failure and URL-parse failure.
+Assert the token never appears in returned messages, logs, exported spans, events or metric labels.
 
 ### JSON requests
 
-Keep method names under application control. Use a client with timeouts and a redirect policy appropriate for token-bearing URLs.
+Keep method names under application control. Reject redirects. Avoid replaying an ambiguous send unless the server guarantees deduplication.
 Choose the response byte limit from the expected API payload. The example uses 1 MiB.
 Use a shared decoder when multiple methods need the same size, status and redaction rules.
 

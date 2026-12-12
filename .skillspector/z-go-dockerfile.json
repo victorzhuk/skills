@@ -1,23 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "PE3",
+      "severity": "HIGH",
       "path": "SKILL.md",
-      "message": "*/etc/passwd*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "PE3",
-      "path": "SKILL.md",
-      "message": "*.env*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "RP1",
-      "path": "SKILL.md",
-      "reason": "reviewed 2026-09-26"
+      "fingerprint": "1fab8a405466995da6a3f4cee4f7ebcbed7fc5829653d931f0d61e31ad6e8f58",
+      "reason": "The .dockerignore example excludes environment files from the build context."
     }
-  ],
-  "fingerprints": []
+  ]
 }

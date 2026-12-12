@@ -75,10 +75,24 @@ useEffect(() => { fetchOrders().then(setOrders); }, []);
 
 Use URL state for shareable filters. Keep fetched records in the data layer. Keep temporary state in the component. Add a shared store when separate consumers need the same client state.
 
+On a static route, wrap the client subtree that calls [useSearchParams](https://nextjs.org/docs/app/api-reference/functions/use-search-params) in `Suspense`.
+When `pages/` also exists, handle `null` while the router initializes. Test a production build and direct navigation with a query string.
+
 ```tsx
-// filter state that belongs in the URL, not useState
-const searchParams = useSearchParams();
-const status = searchParams.get('status') ?? 'all';
+// app/orders/status.tsx
+'use client';
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+
+function Status() {
+  const params = useSearchParams();
+  if (!params) return <span>Loading filter…</span>;
+  return <span>Status: {params.get('status') ?? 'all'}</span>;
+}
+
+export function OrderStatus() {
+  return <Suspense fallback={<span>Loading filter…</span>}><Status /></Suspense>;
+}
 ```
 
 ## Submit a form

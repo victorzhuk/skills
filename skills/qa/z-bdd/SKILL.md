@@ -19,6 +19,7 @@ Use domain terms in the scenario. Put selectors, API calls, and fixture setup in
 | Product | Exercise |
 |---|---|
 | Web UI | Open the running application in a browser. |
+| Native UI | Exercise the installed app on its target platform, device or emulator. See [[z-qa-android]] for Android. |
 | API or service | Call the running service through its public protocol. |
 | CLI | Run the built executable with controlled arguments and environment. |
 

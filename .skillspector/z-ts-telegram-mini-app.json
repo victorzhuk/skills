@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "id": "static_parse_limit",
+      "severity": "LIMIT",
+      "path": "SKILL.md",
+      "fingerprint": "409ec5ab79173c5ba0ba678c543e9cbc83a2fae41660b3daa319284a9a060a35",
+      "reason": "Reviewed the TypeScript template literal for launch data. The example sends it only to the same-origin application endpoint and keeps the bot token server-side."
+    }
+  ]
+}

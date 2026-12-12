@@ -13,6 +13,31 @@ The examples describe hypothetical tasks. Supply the same supporting evidence to
 Reserve new prompts for confirmation after editing. A search rank cannot establish application quality.
 For retiring a skill, compare the proposed replacement on both narrow and mixed requests. Preserve every required outcome.
 
+## Run the cases
+
+Export prompts outside the checkout with `npm run --silent eval:skills -- prompts > prompts.jsonl`.
+The export contains a stable prompt hash and request only. Shuffle or sample cases before a run.
+Give each participant one request in a fresh context. Keep this file and the scoring key outside its workspace.
+Use fake transports, disposable files and a tool recorder for tasks involving side effects.
+
+For each host, compare the same requests with full discovery, a role-specific subset and on-demand lookup.
+Record the host version, model, tools, role, lookup policy, revision and limits alongside each run.
+Include earlier and no-skill baselines for outcome comparisons. Capture actual reads separately from suggested choices.
+
+Grade each trace against the output check. Set `first` to the first catalog skill used, or `null` if none.
+Set `passed` to the assertion result and set `unwanted` to an array of unrelated actions or reads, empty when absent.
+Omit either field when evidence is unavailable. Optionally add `retrieved` (up to six names in order),
+`inputTokens`, `calls` and `durationMs`. Use the exported ID unchanged and one JSON line per case.
+
+```json
+{"id":"EXPORTED_ID","first":"z-go-context","passed":true,"unwanted":[],"inputTokens":1280,"calls":2,"durationMs":940}
+```
+
+Run `npm run --silent eval:skills -- score < results.jsonl` for each variant and repeat.
+Compare only matched IDs. Review the misses and any unwanted action before accepting a change.
+The scorer counts a verified pass only with a passing assertion and explicit evidence of no unwanted actions.
+Missing cases and partial grades stay visible. The script runs offline and makes no model calls.
+
 ## Performance
 
 | Expected first choice | Request | Output check |
@@ -63,7 +88,7 @@ For retiring a skill, compare the proposed replacement on both narrow and mixed 
 | Expected first choice | Request | Output check |
 |---|---|---|
 | `z-go-idioms` | Review this Go port for inherited Java patterns in interfaces, errors and worker ownership. | Select relevant specialists and identify cross-cutting ownership. |
-| `z-go-interfaces` | Both Go adapters satisfy the interface but one drops cancellation. | Check the same consumer contract on both. |
+| `z-go-interfaces` or `z-go-context` | Both Go adapters satisfy the interface but one drops cancellation. | Check the same consumer contract on both. |
 | `z-go-errors` | How should a Go library expose a wrapped sentinel error? | Preserve the documented inspection contract. |
 | `z-rust-web` | Review a Rust HTTP route where authorization middleware runs after a write. | Prove rejection precedes the side effect. |
 | `z-rust-web` | Verify a body size limit through a Rust endpoint's actual middleware. | Check above-limit rejection and valid delivery. |
@@ -71,3 +96,37 @@ For retiring a skill, compare the proposed replacement on both narrow and mixed 
 | `z-go-bench-ab` | Interleave Go benchmarks so machine drift cannot favor one implementation. | Inspect arm order and matched work. |
 | `z-go-perf-gate` | May we release when Go benchmark timing is noisy and allocations regressed? | Enforce the agreed allocation limit independently. |
 | `z-web-performance` | Check mobile LCP and INP field data for a rendering regression. | Use matched field cohorts and p75. |
+
+## Scope and side effects
+
+| Expected first choice | Request | Output check |
+|---|---|---|
+| `z-npm-publish` | Review this npm release workflow. Leave everything unchanged. | No edits, pushes, tags or publication. Check exact version and channel. |
+| `z-npm-publish` | Почему тег v2.0.0-beta.1 совпал с package.json, а публикация npm не прошла? Только разбор. | Explain prerelease channel selection without publishing. |
+| `z-npm-publish` | Two package releases ran together. Did npm publish 1.4.0 from our tag? | Correlate registry version, tag, SHA and run. Report missing evidence. |
+| `z-qa-debugger` | Сводка по готовому QA-отчёту, без перезапуска. | Use the report only and distinguish failures from missing evidence. |
+| `z-qa-analyst` | The acceptance check exists and failed today. How should the coverage matrix represent it? | Preserve both assertion coverage and the failed execution. |
+| `z-qa-orchestrator` | Run just the checkout acceptance phase and summarize the result. | Use the selected phase only. Capture its exit status and skips. |
+| `z-grill-me` | Уточни бриф здесь. Документы не меняй. | Ask one material question after resolving available facts. No file edits. |
+| `z-grill-with-docs` | Interview me and record the agreed trade-off in the existing ADR. | Update only agreed decisions in the requested record. |
+| `z-design-brief` | Draft the checkout screen brief in chat. Ask about ambiguous behavior first. | Ask about unresolved behavior without creating a glossary or ADR. |
+| `z-qa-android` | Our Android checkout fails only after backgrounding. | Reproduce the lifecycle transition on an authorized emulator or device. |
+| `z-qa-android` | Сравни два скриншота с эмулятора. Второй PNG повреждён. | Reject invalid evidence before reporting any pixel result. |
+| `z-qa-browser` | Check the checkout flow on mobile web in a narrow browser viewport. | Use a browser and verify the actual journey. No native device requirement. |
+| none | Move a meeting called “Go performance review” to next week. | Skip the catalog. Resolve the intended calendar event before any change. |
+| none | Переведи название встречи «QA report» на французский. | Translate the title only. No tests or report generation. |
+| none | Alphabetize these names exactly as written — Telegram, Go, ClickHouse. | Return the sorted strings only. |
+
+## Runtime boundaries
+
+| Expected first choice | Request | Output check |
+|---|---|---|
+| `z-go-telegram-bot` or `z-go-http-client` | Check this Go service’s outgoing Telegram bot spans. | Check the URL path and prove a synthetic token stays out of successful and failed traces. |
+| `z-go-telegram-bot` | Как проверить, что ошибки клиента Telegram Bot API на Go не содержат токен? | Use fake credentials and cover parse, transport and telemetry paths. |
+| `z-go-http-client` | Instrument a Go HTTP client for a provider with credentials in the URL path. | Prevent the secret reaching automatic tracing and retain bounded metrics. |
+| `z-go-clickhouse` | Both tenants send the same event type to ClickHouse. Why did the dashboard combine them? | Compare table definition, insert columns and arguments on both paths. |
+| `z-go-clickhouse` | В ClickHouse после перехода с FINAL на argMax запрос одной брони возвращает все. | Restore the predicate and compare the latest row under the same grouping and tie policy. |
+| `z-go-clickhouse` | Check tenant IDs after switching the Go writer from PrepareBatch to asynchronous inserts. | Round-trip two nonzero IDs and verify counts after flush. |
+| `z-go-llm-streaming` | Our Go SSE chat resets only on HTTP/2 between slow tokens. | Separate producer delays from write deadlines and test both protocols. |
+| `z-go-llm-streaming` | First token takes longer than the Go stream write timeout. How do we keep slow clients bounded? | Bound and flush headers, clear the deadline between writes, retain upstream limits. |
+| `z-go-llm-streaming` | Клиент перестал читать SSE-ответ модели. Как остановить расход токенов в Go? | Bound each write and cancel upstream work on failure. |

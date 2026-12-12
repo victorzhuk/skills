@@ -142,11 +142,19 @@ the interview loop of the others and the PRD/slicing workflows are adapted
 from his `grilling`, `to-prd`, and `to-issues` skills (MIT), retargeted from
 an issue tracker to OpenSpec change directories.
 
+Each adapted skill in phases 3 and 4 and the extracted `z-grill-me` bundles its upstream license in `NOTICE.md`.
+This preserves attribution when the installer copies one directory. The notices link to the following source snapshots from July 2, 2026.
+These snapshots verify the licenses near the original import date. The exact import commits were not recorded.
+
+- [mattpocock/skills](https://github.com/mattpocock/skills/blob/1445797da5ee4e4054233878c0029e9276f9986a/LICENSE)
+- [obra/superpowers](https://github.com/obra/superpowers/blob/d884ae04edebef577e82ff7c4e143debd0bbec99/LICENSE)
+- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/blob/8c6530305396f341b5da7201cf1f7e390fdb863f/LICENSE)
+
 | Skill | Category | Origin | Destination |
 |---|---|---|---|
 | `z-grill-with-docs` | `product` | ported from [mattpocock/skills grill-with-docs](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs) (MIT) | [`skills/product/z-grill-with-docs/SKILL.md`](../skills/product/z-grill-with-docs/SKILL.md) |
-| `z-design-brief` | `product` | authored directly in this repo | [`skills/product/z-design-brief/SKILL.md`](../skills/product/z-design-brief/SKILL.md) |
-| `z-design-handoff` | `product` | authored directly in this repo | [`skills/product/z-design-handoff/SKILL.md`](../skills/product/z-design-handoff/SKILL.md) |
+| `z-design-brief` | `product` | authored here with interview guidance adapted from mattpocock/skills grilling (MIT) | [`skills/product/z-design-brief/SKILL.md`](../skills/product/z-design-brief/SKILL.md) |
+| `z-design-handoff` | `product` | authored here with interview guidance adapted from mattpocock/skills grilling (MIT) | [`skills/product/z-design-handoff/SKILL.md`](../skills/product/z-design-handoff/SKILL.md) |
 | `z-to-prd` | `product` | authored directly in this repo (workflow adapted from mattpocock/skills to-prd, MIT) | [`skills/product/z-to-prd/SKILL.md`](../skills/product/z-to-prd/SKILL.md) |
 | `z-prd-to-openspec` | `product` | authored directly in this repo (slicing adapted from mattpocock/skills to-issues, MIT) | [`skills/product/z-prd-to-openspec/SKILL.md`](../skills/product/z-prd-to-openspec/SKILL.md) |
 
@@ -256,8 +264,8 @@ to the existing sibling skills to avoid overlap.
 The interview loop was extracted from `z-grill-with-docs` into a standalone
 `z-grill-me`: prompt sharpening, grilling the brief against the codebase, then
 against the project's own records, then against the user. `z-grill-with-docs`
-keeps only what it adds on top — writing CONTEXT.md entries and ADRs while the
-interview runs — and delegates the loop via `[[z-grill-me]]`.
+includes enough of the interview to work alone. It records confirmed decisions
+when requested and points to `[[z-grill-me]]` for the full interview.
 
 | Skill | Category | Origin | Destination |
 |---|---|---|---|
@@ -360,7 +368,7 @@ worktree management with the Worktrunk CLI.
 - Replaced employer-specific worked-example terms in `z-creating-flow-doc` with a neutral orders-service domain.
 - Removed project codenames from `z-qa-browser`.
 - Genericized repo names in `z-rust-web`.
-- Stripped `license`/`metadata` frontmatter fields from the `z-grill-with-docs` port; MIT attribution moved to a credit line in its two `references/` format files and the provenance row above.
+- Removed `license` and `metadata` from the `z-grill-with-docs` frontmatter. Kept the format credits and added the [full MIT notice](../skills/product/z-grill-with-docs/NOTICE.md).
 
 ## Not copied
 

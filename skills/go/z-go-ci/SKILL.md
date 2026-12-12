@@ -1,10 +1,11 @@
 ---
 name: z-go-ci
 description: "Configure GitHub Actions for Go tests, lint, vulnerability checks, release tags, and image publication. Use for workflow dependencies, permissions, and release evidence."
-allowed-tools: Read Edit Write Bash(go:*) Bash(golangci-lint:*) Bash(git:*) Bash(goreleaser:*) Bash(gh:*)
 ---
 
 # Go CI
+
+For review-only requests, inspect the workflow and existing run evidence. Leave files, refs, runs and registries unchanged.
 
 ## Quick Reference
 

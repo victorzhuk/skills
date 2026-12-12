@@ -10,7 +10,7 @@ description: "Prepare a design handoff from a screen brief for Figma Make, Stitc
 1. Read `docs/design/<slug>-brief.md` and the supplied visual references. Use [[z-design-brief]] to resolve missing actions or states.
 2. Define semantic color roles, type sizes, spacing, and corner radii. Use fixed values when the references establish them.
 3. List the components each action needs. Record their variants and states.
-4. Record tone, density, and platform conventions. Resolve a missing brand decision with [[z-grill-with-docs]].
+4. Record tone, density, and platform conventions. Ask one question per missing brand decision. See [[z-grill-me]].
 
 ## Prepare the package
 

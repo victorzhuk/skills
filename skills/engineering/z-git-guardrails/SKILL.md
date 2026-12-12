@@ -7,7 +7,9 @@ description: "Install and test a Claude Code hook that filters literal destructi
 
 Install a best-effort `PreToolUse` filter for literal Git invocations in Bash tool calls. It requires Bash, Python 3, and Git. Keep [block-dangerous-git.sh](scripts/block-dangerous-git.sh) beside [check-git.py](scripts/check-git.py).
 
-The filter parses direct commands and command separators. It understands Git's `-C`, `--git-dir`, and `--work-tree` options. It does not interpret aliases, shell functions, wrapper programs, scripts, substitutions, or the full shell grammar. Use host permission controls for those forms. Passing this filter never grants authorization.
+The filter parses literal commands, unquoted separators and shell comments. It understands Git's `-C`, `--git-dir`, and `--work-tree` options.
+It rejects expansion and redirection in a direct Git command. It does not interpret aliases, shell functions, wrappers, scripts, substitutions or the full shell grammar.
+Use host permission controls for those forms. Passing this filter never grants authorization.
 
 ## What gets blocked
 
@@ -70,6 +72,8 @@ Worktree-based flows delete branches and worktrees as routine cleanup, so the ho
 ## Check the filter
 
 - A blocked command returns `2` and writes `BLOCKED:` to stderr. An allowed command returns `0`.
+- A comment ends at the newline. Check the following command separately, even after a comment ending in a backslash.
+- An expansion in another command leaves a literal worktree listing unaffected.
 - The isolated forced-deletion check permits a merged branch and rejects an unmerged branch.
 - Same-named tags or local branches do not change the decision for the selected local or remote-tracking branch.
 - The hook script is executable and referenced from settings by the correct path.

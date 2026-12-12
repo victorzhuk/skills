@@ -14,7 +14,7 @@ description: "Operate Dokploy applications and Compose stacks through the instal
 
 Use the installed version's credential mechanism. Read credentials from the existing secret store.
 Check credential storage permissions. Keep credentials out of command output and logs.
-Consult the [Dokploy CLI documentation](https://docs.dokploy.com/docs/core/cli) when names or response shapes differ.
+Consult the [Dokploy CLI documentation](https://docs.dokploy.com/docs/cli) when names or response shapes differ.
 
 ## Change a service
 

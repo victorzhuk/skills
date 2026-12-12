@@ -1,12 +1,13 @@
 ---
 name: z-qa-orchestrator
-description: "Run acceptance and required regression checks with the project runner. Use for full QA, a scoped phase, or a QA report. See [[z-bdd]] for contracts and [[z-qa-debugger]] for failures."
+description: "Run acceptance and required regression checks with the project runner. Use for a new QA run or a scoped phase. See [[z-bdd]] for contracts and [[z-qa-debugger]] for existing reports."
 ---
 
 # Run project QA
 
 ## Select the runner and scope
 
+For a summary of existing results, use [[z-qa-debugger]] without starting a run.
 Read CI, project instructions, and local QA commands. Inspect the actual Makefile, Taskfile, justfile, or package scripts.
 Use the existing wrapper and fixture setup. See [[z-just]], [[z-go-makefile]], or [[z-go-taskfile]] for wrapper behavior.
 For an explicitly named test, package, or phase, run only that scope. A general QA request includes the project's merge gate.

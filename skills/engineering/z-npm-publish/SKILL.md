@@ -1,10 +1,12 @@
 ---
 name: z-npm-publish
 description: "Publish npm packages through GitHub Actions with trusted publishing and OIDC. Use for package bootstrap, workflow permissions, release tags, tarball checks, and release verification."
-allowed-tools: Read Edit Write Bash(npm:*) Bash(gh:*) Bash(git:*)
 ---
 
 # Publish a Node package to npm with OIDC trusted publishing
+
+For a review, inspect the manifest, workflow and existing release evidence without changing files or running package scripts.
+Only tag, push, publish or change trust settings within the caller's authorized release scope.
 
 Use GitHub-hosted runners for GitHub Actions OIDC. Match the repository, workflow filename, package name, and scope. Use npm CLI 11.5.1 or later and Node.js 22.14.0 or later. Public packages from public repositories can receive automatic provenance.
 
@@ -32,9 +34,13 @@ Use OIDC after bootstrap. Select staged or direct publishing according to the re
 }
 ```
 
-Inspect the tarball with `npm pack --dry-run`. Include the changelog and runtime assets in `files` where applicable. Add the Node shebang to a JavaScript CLI entrypoint.
+Inspect the built file list with `npm pack --dry-run --ignore-scripts`. Account for any skipped packaging hooks.
+Include the changelog and runtime assets in `files` where applicable. Add the Node shebang to a JavaScript CLI entrypoint.
 
 ## GitHub Actions workflow
+
+This example publishes only stable `vX.Y.Z` tags to `latest`.
+For prereleases, validate an approved channel separately and set its distribution tag explicitly, such as `npm publish --tag beta`.
 
 ```yaml
 name: Publish npm package
@@ -59,8 +65,16 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      - name: Require the matching stable version
+        run: |
+          node <<'NODE'
+          const { version } = require('./package.json')
+          const stable = /^(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}$/
+          if (typeof version !== 'string' || !stable.test(version) || process.env.GITHUB_REF_NAME !== 'v' + version) {
+            throw new Error('Expected a stable tag matching package.json')
+          }
+          NODE
       - run: npm ci
-      - run: node -e "const p=require('./package.json');const t=process.env.GITHUB_REF_NAME;if(t!=='v'+p.version)throw new Error('tag '+t+' != v'+p.version)"
       - run: npm run build
       - run: npm run typecheck
       - run: npm run lint
@@ -96,15 +110,22 @@ Grant `id-token: write` to the publish job. Grant `contents: write` only to the 
 
 ## Checks
 
+Use the intended package, registry and version. Identify the run ID from the tag event in the target repository.
+
 ```bash
-npm pack --dry-run                                   # tarball name + files
-npm view @scope/pkg version dist-tags                # after publish
-gh run list --workflow npm-publish.yml --limit 1     # CI status
-gh release view vX.Y.Z                               # release job output
+tag="v${VERSION:?}"
+git rev-parse --verify "refs/tags/$tag^{commit}"
+npm view "${PACKAGE:?}@$VERSION" version dist.integrity dist-tags --json --registry "${REGISTRY:?}"
+gh run view "${RUN_ID:?}" --json workflowName,event,headBranch,headSha,status,conclusion,url
+gh release view "$tag"   # only when the release job is enabled
 ```
 
-Run `actionlint` on the complete workflow. Test the tag guard with matching and mismatched versions without publishing.
-Compare the exact registry, package, version, workflow run, and release result. Retry a temporary 404 within a bounded window. Report a persistent mismatch.
+Match the workflow, push event, tag and commit SHA. Require a completed, successful run.
+Check the exact version and intended distribution tag separately. Retry a temporary 404 within a bounded window.
+Report mismatched or unavailable evidence, including a newer release moving the distribution tag.
+
+Run `actionlint` on the complete workflow. Test stable, mismatched and prerelease tags without publishing.
+Verify that a concurrent release cannot supply another tag's success evidence.
 
 ## References
 

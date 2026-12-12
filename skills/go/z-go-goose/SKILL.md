@@ -140,22 +140,26 @@ func applyMigrations(ctx context.Context, db *sql.DB) error {
 
 ## Startup version gate
 
-Check the schema version before starting code that depends on a migration.
+Check each required migration with a bounded startup context and read-only access. Match the configured PostgreSQL schema and table.
+Keep writes in the migration step. [Goose v3.29.0](https://github.com/pressly/goose/blob/v3.29.0/migrate.go#L216-L285) can initialize the table during `GetDBVersion` or `GetDBVersionContext`.
 
 ```go
-func checkMigration(db *sql.DB, required int64) error {
-    current, err := goose.GetDBVersion(db)
+func checkMigration(ctx context.Context, db *sql.DB, required int64) error {
+    const query = "SELECT is_applied FROM public.goose_db_version WHERE version_id = $1 ORDER BY id DESC LIMIT 1"
+    var applied bool
+    err := db.QueryRowContext(ctx, query, required).Scan(&applied)
     if err != nil {
-        return fmt.Errorf("get migration version: %w", err)
+        return fmt.Errorf("check migration %d: %w", required, err)
     }
-    if current < required {
-        return fmt.Errorf("schema at version %d, need %d — run migrations", current, required)
+    if !applied {
+        return fmt.Errorf("migration %d was rolled back", required)
     }
     return nil
 }
 ```
 
-Update the required version with the code that depends on the migration.
+Test a missing table, a missing or rolled-back migration, denied access and a timeout. Each must fail without modifying the schema.
+Check compatibility separately when later migrations can remove or change required objects.
 
 ## PostgreSQL enum storage
 

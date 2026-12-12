@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "id": "static_parse_limit",
+      "severity": "LIMIT",
+      "path": "SKILL.md",
+      "fingerprint": "ad81d753db391ed8d3fbdb113720d288776bd07427b8031e3ec10b92015d155c",
+      "reason": "Reviewed HTTP transport examples and local checks. The command parser stops at the timeout label in the Markdown table. The test command targets local provider tests."
+    }
+  ]
+}

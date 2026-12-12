@@ -192,10 +192,10 @@ When a modal opens:
 
 | Element | Minimum Contrast Ratio |
 |---|---|
-| Normal text (< 24px, or < 18.66px if bold) | 4.5:1 |
-| Large text (>= 24px, or >= 18.66px if bold) | 3:1 |
-| UI components (borders, icons, form controls) | 3:1 |
-| Graphical objects (charts, infographics) | 3:1 |
+| Normal text | 4.5:1 |
+| Large text (at least 18 pt regular or 14 pt bold) | 3:1 |
+| Visual information required to identify controls and their states | 3:1 against adjacent colors |
+| Graphic details required to understand the content | 3:1 against adjacent colors |
 | Disabled elements | No requirement (but keep readable) |
 | Placeholder text | 4.5:1 (it is regular text) |
 
@@ -361,7 +361,7 @@ CSS custom property approach:
 
 | Tool | Usage |
 |---|---|
-| axe-core | `npm install jest-axe` for unit tests; `expect(container).toHaveNoViolations()` |
+| [jest-axe](https://github.com/NickColley/jest-axe) | Register `expect.extend(toHaveNoViolations)` and run `expect(await axe(container)).toHaveNoViolations()` inside an async test. |
 | Lighthouse | Diagnostic audit only; no score proves conformance |
 | eslint-plugin-jsx-a11y | Static analysis for JSX accessibility issues |
 | pa11y | CLI/CI integration for automated page-level audits |
@@ -392,12 +392,12 @@ timeout 10m npx playwright test --workers=2 --timeout=30000 --project=accessibil
 |---|---|
 | `outline: none` on focus | Use `:focus-visible` with a custom focus ring |
 | Placeholder as only label | Always use `<label>` element |
-| Icon button without label | Add `aria-label="Action description"` |
+| Icon button without an accessible name | Name the button with visually hidden text, `aria-labelledby` or `aria-label`. Hide decorative icons. |
 | Color-only error indication | Add icon + descriptive text alongside color |
 | Missing alt text on images | Descriptive `alt` text, or `alt=""` for decorative images |
 | Heading level skip (h1 to h3) | Sequential hierarchy: h1 -> h2 -> h3 |
 | `tabindex > 0` | Use natural DOM order; only use `0` or `-1` |
-| Emoji used as functional icons | Use SVG icons with `aria-label` |
+| Emoji used as the only description of an action | Give the control an accessible name that describes the action. |
 | Auto-playing animation | Respect `prefers-reduced-motion` media query |
 | Non-dismissible modal | Always support Escape key to close |
 | `aria-hidden="true"` on focusable elements | Remove from tab order or remove `aria-hidden` |
@@ -422,5 +422,5 @@ Before marking any component as complete, verify:
 6. Does it respect `prefers-reduced-motion`?
 7. Does it pass `jest-axe` / axe-core automated checks?
 8. Does it have appropriate semantic HTML or ARIA roles?
-9. Are all images, icons, and media labeled?
+9. Do meaningful images and media have alternatives? Are decorative images hidden from assistive technology?
 10. Does it meet the applicable target-size criterion, with 44px preferred for touch?

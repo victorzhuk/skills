@@ -44,14 +44,14 @@ if err != nil {
     return fmt.Errorf("open clickhouse: %w", err)
 }
 
-batch, err := conn.PrepareBatch(ctx, "INSERT INTO events (event_id, event_type, occurred_at, payload)")
+batch, err := conn.PrepareBatch(ctx, "INSERT INTO events (event_id, event_type, tenant_id, occurred_at, payload)")
 if err != nil {
     return fmt.Errorf("prepare batch: %w", err)
 }
 defer batch.Close()
 
 for _, e := range events {
-    if err := batch.Append(e.ID, e.Type, e.OccurredAt, e.Payload); err != nil {
+    if err := batch.Append(e.ID, e.Type, e.TenantID, e.OccurredAt, e.Payload); err != nil {
         return fmt.Errorf("append event %s: %w", e.ID, err)
     }
 }
@@ -69,8 +69,8 @@ Consider async inserts for independent writers that cannot batch within their la
 ```go
 ctx = clickhouse.Context(ctx, clickhouse.WithAsync(true))
 err := conn.Exec(ctx,
-    "INSERT INTO events (event_id, event_type, occurred_at, payload) VALUES (?, ?, ?, ?)",
-    e.ID, e.Type, e.OccurredAt, e.Payload,
+    "INSERT INTO events (event_id, event_type, tenant_id, occurred_at, payload) VALUES (?, ?, ?, ?, ?)",
+    e.ID, e.Type, e.TenantID, e.OccurredAt, e.Payload,
 )
 ```
 
@@ -128,13 +128,12 @@ Use `Nullable` when absence has a distinct meaning. Before choosing a sentinel, 
 ## Reading the latest row: FINAL vs argMax
 
 ```sql
--- correct, but re-merges every touched part at query time — avoid on hot paths
-SELECT booking_id, status FROM bookings FINAL WHERE booking_id = ?
+SELECT booking_id, status FROM bookings FINAL WHERE booking_id = ?;
 
--- equivalent only under the invariants below, no merge cost
 SELECT booking_id, argMax(status, version) AS status
 FROM bookings
-GROUP BY booking_id
+WHERE booking_id = ?
+GROUP BY booking_id;
 ```
 
 Use `argMax` only if grouping uses the full replacement key and versions break ties. Check null and deletion semantics. Otherwise retain `FINAL`.
@@ -148,6 +147,9 @@ Use an incremental materialized view when measured query savings justify the add
 For broker delivery and acknowledgment, see [[z-go-messaging]].
 
 ## Checks
+
+Insert the same event type for two nonzero tenant IDs through both paths. Verify IDs and counts after flush.
+Compare both latest-row queries for one booking while another booking exists.
 
 ```sh
 clickhouse-client --query "EXPLAIN indexes = 1 SELECT ... FORMAT PrettyCompact"  # confirm ORDER BY prefix is used (look for "Granules" pruning)

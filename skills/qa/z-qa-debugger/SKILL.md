@@ -1,11 +1,14 @@
 ---
 name: z-qa-debugger
-description: "Triage failed or flaky tests. Use for a failure census, retry analysis, or QA report. Classify evidence and reproduce the failure before identifying its cause."
+description: "Triage failed or flaky tests and summarize existing QA reports. Use for a failure census or retry analysis. See [[z-qa-orchestrator]] for a new QA run."
 ---
 
 # Triage test failures
 
 ## Collect the run
+
+For a report-only request, summarize the supplied evidence without rerunning tests. Mark unconfirmed causes as hypotheses and identify missing results.
+Use the following steps for active investigation within the requested scope.
 
 Read the runner configuration, task scope, and existing results. Start with the failing test or requested phase.
 Reuse a matching run. Expand scope only when the task or evidence requires it.

@@ -17,14 +17,14 @@ A matching filename or executed statement cannot establish what a test asserts. 
 
 ## Record evidence
 
-| Status | Meaning |
-|---|---|
-| Covered | A relevant assertion passed for the scenario and revision. |
-| Partial | Assertions cover only some required outcomes. Identify the missing outcomes. |
-| Gap | No adequate assertion exists. A skipped stub leaves a gap. |
-| Unverified | A test exists, but current execution evidence is unavailable. |
+Record two independent fields per scenario.
 
-Use the existing plan format. Record behavior, source paths, assertion, risk, status, missing proof, and next check.
+- **Coverage** describes the assertions. Use `covered` for all required outcomes, `partial` for some, or `gap` for none.
+- **Execution** describes current evidence. Record passed, failed, skipped, blocked, flaky or unverified. Use unverified when current evidence is missing.
+
+A complete assertion that detects a regression is covered and failed. An empty skipped stub is a gap and skipped.
+Report missing assertions even when every existing check passes.
+Use the existing plan format. Record behavior, source paths, assertion, risk, coverage, execution, missing proof and next check.
 Include the date and revision or scope. Reuse existing requirement IDs. Keep deliberate exclusions visible.
 Create a new plan file or delegate analysis only within the caller's scope.
 

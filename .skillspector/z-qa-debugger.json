@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "id": "static_parse_limit",
+      "severity": "LIMIT",
+      "path": "SKILL.md",
+      "fingerprint": "f90c2570ef048dda5f1c60f5efd5dc3fd1fa295d9af1a373ddf4a66021a62dde",
+      "reason": "Reviewed the timeout classification and the bounded test examples. The separately scanned adapter runs only the test command supplied by the caller."
+    }
+  ]
+}

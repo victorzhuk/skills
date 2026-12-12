@@ -48,4 +48,4 @@ Cite the measurement, workload bound, or invariant that changes the recommendati
 Check the limiting case and the failure path. Claim a speedup only when comparable results support it.
 
 These rules paraphrase Rob Pike's [Notes on Programming in C](https://www.lysator.liu.se/c/pikestyle.html#complexity).
-See also [Pike Programming Rules](https://www.cs.unc.edu/~stotts/COMP346/Pike_Programming_Rules/). The examples are adaptations.
+The examples are adaptations.

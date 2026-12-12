@@ -203,42 +203,40 @@ dismiss even from a small offset.
 
 ### Damping at boundaries
 
-When the user drags past a natural boundary (e.g., top of a scroll view), apply
-increasing resistance:
+Apply resistance only to movement beyond the boundary. Keep the actual value within its permitted range.
 
 ```js
 function dampedOffset(raw, boundary) {
   const overflow = raw - boundary;
-  // Logarithmic damping — diminishing returns
-  return boundary + Math.log(1 + Math.abs(overflow)) * 30 * Math.sign(overflow);
+  const scale = 30; // CSS pixels
+  return boundary + Math.sign(overflow) * scale * Math.log1p(Math.abs(overflow) / scale);
 }
 ```
 
-This produces the rubber-band effect. The element still moves, but progressively less.
+Check both directions. The visual overshoot should increase more slowly than the drag distance and never exceed it.
 
 ### Pointer capture
 
-Once a drag begins, call `element.setPointerCapture(event.pointerId)`. This ensures
-all subsequent pointer events route to this element even if the pointer leaves its
-bounds. Release on `pointerup`.
-
-### Multi-touch protection
-
-Track only the first pointer. If a second finger touches during a drag, ignore it:
+Capture the first pointer on a stable element. Process moves only for its ID.
+The browser releases capture on `pointerup` and `pointercancel`. Clear local state on either event or earlier capture loss.
 
 ```js
 let activePointerId = null;
 element.addEventListener('pointerdown', (e) => {
-  if (activePointerId !== null) return; // Already tracking
-  activePointerId = e.pointerId;
+  if (activePointerId !== null) return;
   element.setPointerCapture(e.pointerId);
+  activePointerId = e.pointerId;
 });
+function endDrag(e) {
+  if (e.pointerId === activePointerId) activePointerId = null;
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  element.addEventListener(type, endDrag);
+}
 ```
 
-### Friction instead of hard stops
-
-Never hard-clamp position. Always allow movement with increasing resistance. Hard stops
-feel broken. Friction feels physical.
+Test a second finger during the drag. Ending that contact must leave the first drag active.
+Verify that a fresh drag starts after each termination event. Provide a single-pointer alternative to dragging where required.
 
 ---
 

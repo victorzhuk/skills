@@ -4,7 +4,6 @@
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
 
@@ -55,48 +54,69 @@ def options(operation, args):
             operands.append(arg)
     return flags, operands, None
 
-def strip_continuations(command):
-    out = []
+
+def literal_segments(command):
+    """Recognize separators before removing quotes. Never expand or run input."""
+    separators = ";&|()\n"
+    expansions = '$`'
+    segments, words, word = [], [], []
+    quote = ""
+    dynamic = False
     i = 0
-    single = False
     while i < len(command):
         c = command[i]
-        if c == "'":
-            single = not single
-            out.append(c)
+        i += 1
+        if c == "\\" and quote != "'":
+            if i == len(command):
+                raise ValueError("trailing escape")
+            escaped = command[i]
             i += 1
-        elif not single and c == "\\" and i + 1 < len(command) and command[i + 1] == "\n":
-            i += 2
+            if escaped == "\n":
+                continue
+            if quote == '"' and escaped not in expansions + '"\\':
+                word.append("\\")
+            word.append(escaped)
+        elif c == quote:
+            quote = ""
+        elif not quote and c in "'\"":
+            quote = c
+            word.append("")  # An empty quoted argument still starts a word.
+        elif not quote and c == "#" and not word:
+            newline = command.find("\n", i)
+            i = len(command) if newline == -1 else newline
+        elif not quote and c in " \t\r" + separators:
+            if word:
+                words.append("".join(word))
+                word = []
+            if c in separators and words:
+                segments.append((words, dynamic))
+                words, dynamic = [], False
         else:
-            out.append(c)
-            i += 1
-    return "".join(out)
+            if (quote != "'" and c in expansions) or (not quote and c in "<>"):
+                dynamic = True
+            word.append(c)
+    if quote:
+        raise ValueError("unterminated quote")
+    if word:
+        words.append("".join(word))
+    if words:
+        segments.append((words, dynamic))
+    return segments
 
 
 def check(command, cwd):
-    command = strip_continuations(command)
     try:
-        lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
-        lexer.whitespace = " \t\r"
-        lexer.whitespace_split = True
-        tokens = list(lexer)
+        segments = literal_segments(command)
     except ValueError:
         return "cannot parse shell command"
 
-    segments = [[]]
-    for token in tokens:
-        if token and all(c in ";&|()\n" for c in token):
-            segments.append([])
-        else:
-            segments[-1].append(token)
-    segments = [s for s in segments if s]
-
-    for words in segments:
+    for original, dynamic in segments:
+        words = original
         while words and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", words[0]):
             words = words[1:]
         if not words or os.path.basename(words[0]) != "git":
             continue
-        if any(c in command for c in "$`<>"):
+        if dynamic:
             return "expand or redirect Git commands only under host permission controls"
 
         args = words[1:]
@@ -143,7 +163,7 @@ def check(command, cwd):
         )
         if not force_delete:
             continue
-        if len(segments) != 1 or configured or words != segments[0]:
+        if len(segments) != 1 or configured or words != original:
             return "force-delete requires an isolated literal Git command"
         branches = operands
         if not branches:

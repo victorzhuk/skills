@@ -52,15 +52,16 @@ id: virtual/logger
 type: virtual
 templates: []
 provides:
-  - match: logger
+  - logger
 
+---
 # infrastructure/zerolog — satisfies the contract
 id: infrastructure/zerolog
 provides:
-  - match: logger
+  - logger
 ```
 
-The registry resolves a consumer's `requires: logger` to whichever concrete provider is selected or the default. This decouples consumers from specific implementations — swap `zerolog` for `slog` without changing consumers.
+Parse these as separate YAML documents. Resolve a consumer's `requires: [logger]` using the selected concrete provider or the default.
 
 ## Manifest Schema Conventions
 

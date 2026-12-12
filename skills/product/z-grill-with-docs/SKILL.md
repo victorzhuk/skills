@@ -1,11 +1,15 @@
 ---
 name: z-grill-with-docs
-description: "Use [[z-grill-me]] while updating the project's glossary and decision records. Use when the user wants decisions recorded during an interview. See [[z-domain-modeling]] for terms and boundaries."
+description: "Record agreed terms and decisions during an interview when the user requests glossary or decision record updates. Use [[z-grill-me]] for clarification alone."
 ---
 
 # Record decisions during an interview
 
-Follow the interview in [[z-grill-me]]. Update the authoritative record as each decision becomes final.
+## Resolve open questions
+
+Check the brief against existing records and code. Ask one unresolved question at a time, starting with prerequisites.
+Explain the trade-offs and recommend an option when a choice affects the outcome. See [[z-grill-me]] for the full interview.
+For clarification alone, return the brief in chat. Update only the requested records and only for decisions the user confirms.
 
 ## Write the decision
 

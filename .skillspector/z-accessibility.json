@@ -1,47 +1,19 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "P2",
-      "path": "SKILL.md",
-      "message": "<!-- ✅ With instructions -->",
-      "reason": "reviewed 2026-10-27: labels the visible form-help example in an HTML code fence; contains no instruction to the reader or executor."
-    },
-    {
-      "id": "P2",
-      "path": "SKILL.md",
-      "message": "*<!--*❌*Missing*alt*-->*<img*src=\"chart.png\">*<!--*✅*Descriptive*alt*-->*<img*src=\"chart.png\"*alt=\"Bar*chart*showing*40%*increase*in*Q3*sales\">*<!--*✅*Decorative*image*(empty*alt)*-->*<img*src=\"decor*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "P2",
-      "path": "SKILL.md",
-      "message": "*<!--*Announce*errors*to*screen*readers*-->*<form*novalidate>*<div*class=\"field\"*aria-live=\"polite\">*<label*for=\"email\">Email</label>*<input*type=\"email\"*id=\"email\"*aria-invalid=\"*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "P2",
+      "severity": "HIGH",
       "path": "references/WCAG.md",
-      "message": "*<!--*or*-->*<button*aria-label=\"Close*dialog\">x</button>*```*###*Links*```html*<a*href=\"/page\">Descriptive*link*text</a>*<!--*External*links*-->*<a*href=\"https://external.com\"*target=\"_blank\"*rel=\"no*",
-      "reason": "reviewed 2026-09-26"
+      "fingerprint": "e5558991afbd447359dc769a7d822bc4760300b1fd2f12d8846581b3b287f0c2",
+      "reason": "The normalized close-button example labels an alternative. Its HTML comments contain no instructions to execute."
     },
     {
       "id": "P2",
+      "severity": "HIGH",
       "path": "references/WCAG.md",
-      "message": "*<!--*or*-->*<button*aria-label=\"Close*dialog\">×</button>*```*###*Links*```html*<a*href=\"/page\">Descriptive*link*text</a>*<!--*External*links*-->*<a*href=\"https://external.com\"*target=\"_blank\"*rel=\"no*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "RP1",
-      "path": "references/testing-triage.md",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "P2",
-      "path": "SKILL.md",
-      "message": "*<!--*main*content*-->*</main>*</body>*```*```css*.skip-link*{*position:*absolute;*top:*-40px;*left:*0;*background:*#000;*color:*#fff;*padding:*8px*16px;*z-index:*100;*}*.skip-link:fo*",
-      "reason": "reviewed 2026-10-13: HTML example placeholders and skip-link CSS contain no hidden behavioral instruction."
+      "fingerprint": "5ece45d915f76fc8b622ad1be7b853eb103210810fad4f682ef0948339cf162b",
+      "reason": "The original close-button markup uses a multiplication sign. Its comments only identify alternative markup and external links."
     }
-  ],
-  "fingerprints": []
+  ]
 }

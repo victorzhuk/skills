@@ -1,17 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": [
     {
       "id": "MP3",
+      "severity": "HIGH",
       "path": "references/testcontainers-pattern.md",
-      "message": "*Reset*state*",
-      "reason": "reviewed 2026-09-26"
-    },
-    {
-      "id": "LP3",
-      "path": "SKILL.md",
-      "reason": "reviewed 2026-09-26"
+      "fingerprint": "f44a02b4e11568958d4495b9536f2e85e72611e8789c6f23f7fa37cd964561d0",
+      "reason": "Reset refers to isolated container fixtures before a scenario, not to the agent's memory or history."
     }
-  ],
-  "fingerprints": []
+  ]
 }

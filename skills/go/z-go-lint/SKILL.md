@@ -191,9 +191,15 @@ authorizes them. Auto-fixable first, then by category:
 Run before reviewing a diff:
 
 ```bash
-gofmt -l . && go vet ./... && golangci-lint run ./...
+unformatted=$(gofmt -l .) || exit 1
+if [ -n "$unformatted" ]; then
+    printf '%s\n' "$unformatted" >&2
+    exit 1
+fi
+go vet ./... && golangci-lint run ./...
 ```
 
+`gofmt -l` can list unformatted files and exit successfully. Require both success and empty output.
 Report findings in the review scope. Apply fixes only when requested. Preserve caller-selected checks and test contracts. See [[z-lint]].
 
 ## Do not

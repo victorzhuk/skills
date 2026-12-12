@@ -10,7 +10,7 @@ description: "Verify claims about a fix, build, test, or completed requirement. 
 | Claim | Evidence |
 |---|---|
 | Tests pass | The required tests ran and passed. Identify skips and missing scenarios. |
-| Lint passes | The linter covered the requested files and returned success. |
+| Lint passes | Checks covered the requested files and succeeded. Inspect findings even when the tool exits zero, as with `gofmt -l`. |
 | Build succeeds | The build produced the intended artifact and returned success. |
 | Bug fixed | The original failure now produces the expected result. |
 | Regression test works | The test fails against the defect and passes with the fix. |

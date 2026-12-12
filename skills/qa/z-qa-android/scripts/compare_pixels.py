@@ -2,6 +2,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from screenshot_png import read_screenshot
+
 
 def main():
     parser = argparse.ArgumentParser(description="Compare decoded PNG pixels exactly.")
@@ -11,18 +13,16 @@ def main():
     args = parser.parse_args()
 
     try:
-        from PIL import Image, ImageChops
+        from PIL import ImageChops
 
         with (
-            Image.open(args.expected, formats=["PNG"]) as expected,
-            Image.open(args.actual, formats=["PNG"]) as actual,
+            read_screenshot(args.expected.read_bytes()) as expected,
+            read_screenshot(args.actual.read_bytes()) as actual,
         ):
             if expected.size != actual.size:
                 print(f"Size mismatch: expected {expected.size}, actual {actual.size}")
                 return 1
-            if expected.n_frames != 1 or actual.n_frames != 1:
-                raise ValueError("Expected single-frame PNGs")
-            delta = ImageChops.difference(expected.convert("RGBA"), actual.convert("RGBA"))
+            delta = ImageChops.difference(expected, actual)
 
         red, green, blue, alpha = delta.split()
         changed = ImageChops.lighter(
@@ -36,7 +36,7 @@ def main():
         return int(count != 0)
     except ImportError:
         print("Run with a Python environment that provides Pillow", file=sys.stderr)
-    except (OSError, ValueError, Image.DecompressionBombError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         print(error, file=sys.stderr)
     return 2
 
