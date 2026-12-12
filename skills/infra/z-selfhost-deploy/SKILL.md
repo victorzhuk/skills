@@ -13,7 +13,7 @@ services:
     image: registry.example.com/app:1.4.2   # never :latest in prod
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      test: ["CMD", "/usr/local/bin/check-health", "http://localhost:8080/healthz"]
       interval: 30s
       timeout: 3s
       retries: 3
@@ -28,7 +28,13 @@ networks:
 
 Set the restart policy to match operator intent. `unless-stopped` preserves a deliberate stop across daemon restart.
 Pin a release tag or immutable digest. Inspect the effective CPU and memory limits on the running container.
-Keep private services on project-scoped networks. Verify that the healthcheck executable is available in the built image.
+Keep private services on project-scoped networks.
+
+This example assumes the image includes a probe at `/usr/local/bin/check-health`.
+Use an application probe that returns 0 only for the documented status and body, and 1 on failure.
+Reject redirects and bound the request inside the container timeout.
+For HTTP 200 and one JSON object with `status` equal to `"ok"`, see the Bash probe in [[z-qa-api]].
+Verify the executable and its dependencies in the built image. Test healthy, failing, redirected and stalled responses.
 
 For a native daemon, configure a systemd service.
 
@@ -91,8 +97,10 @@ Use [[z-dokploy-cli]] when an existing Dokploy service owns deployment.
 
 ## Check the service
 
+Set `HEALTH_PROBE` to the verified probe executable on the test host. Check the public route through the proxy.
+
 ```sh
 docker compose config -q                    # syntax + resolution check, no output on success
-curl -f https://app.example.com/healthz
+"$HEALTH_PROBE" https://app.example.com/healthz
 # restore drill: restore the latest backup onto a scratch instance and confirm the app boots against it
 ```

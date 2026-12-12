@@ -46,19 +46,17 @@ func TestIntegrationStore(t *testing.T) {
 
 Select the intended test service. Use its established HTTP client, test credentials, and controlled fixtures.
 
-For a service whose documented healthy response is HTTP 200 with `{"status":"ok"}`, this shell example checks both transport and body:
+Use [check-health.sh](scripts/check-health.sh) only for HTTP 200 and one JSON object with `status` equal to `"ok"`.
+Set `HEALTH_URL` to the verified endpoint. From the skill directory, run the probe with Bash, curl 8.4+ and jq.
 
 ```bash
-set -o pipefail
-response=$(curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --max-filesize 65536 \
-  --write-out '\n%{http_code}' "$HEALTH_URL") || exit 1
-code=${response##*$'\n'}
-body=${response%$'\n'*}
-[ "$code" = 200 ] || exit 1
-printf '%s' "$body" | jq -se 'length == 1 and (.[0] | type == "object" and .status == "ok")' >/dev/null
+scripts/check-health.sh "$HEALTH_URL"
 ```
 
-Set `HEALTH_URL` from the verified target. This Bash example expects status 200 and the documented JSON value. Require exactly one JSON document. Reject an empty body or a second object even if the last status is healthy.
+The probe allows one second to connect, two seconds total and 64 KiB for the response.
+Older curl versions can ignore [the size limit](https://curl.se/docs/manpage.html#--max-filesize) when the server omits the content length.
+Keep the raw body in a private temporary file. Bash command substitution can silently drop NUL bytes.
+Check the HTTP status separately. Reject redirects, malformed bodies, empty input and extra JSON documents.
 
 Use an adopted declarative tool such as Hurl when appropriate. Keep working repository tests when replacement alone would introduce a new tool.
 

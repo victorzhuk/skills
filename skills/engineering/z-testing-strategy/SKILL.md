@@ -22,7 +22,9 @@ Use [[z-bdd]] for readable scenarios. An existing runner can execute them withou
 | Money, permissions, or possible data loss | Apply existing-service depth, including in an MVP. |
 | Mechanical or generated edit | Identify which existing tests or tools cover the change before adding tests. |
 
-For a UI, exercise the browser. For a service, use its running protocol. For a CLI, use the executable.
+Exercise web UIs in a browser. Run native apps on the target platform, device or emulator.
+Use real hardware for hardware-dependent checks. See [[z-qa-android]] for Android.
+For a service, use its running protocol. For a CLI, use the executable.
 Preserve required build, lint, type, race, and security gates. Use the project's targeted and merge gates within the caller's scope.
 
 ## Select additional tests

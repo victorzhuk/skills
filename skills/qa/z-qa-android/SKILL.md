@@ -82,6 +82,8 @@ adb -s "$SERIAL" logcat -d -t 200
 Use a task-owned temporary XML path on the device. Delete that file after capture. Refresh the hierarchy or screenshot before coordinate input. Use observed bounds and verify the resulting app state. A hierarchy may omit content drawn outside the accessibility tree.
 
 Run the Python helper from the skill directory. It passes arguments directly to adb, bounds each call, and preserves binary output.
+Capture and comparison require Python 3.10+ and Pillow. Keep [screenshot_png.py](scripts/screenshot_png.py) beside both helpers.
+They verify PNG integrity and decode a single frame before saving or comparing screenshots.
 
 ```sh
 python3 scripts/android_device.py --serial "$SERIAL" tap "$X" "$Y"
@@ -94,7 +96,7 @@ Review [android_device.py](scripts/android_device.py) before use. Apply its seri
 
 - Keep the AVD image, resolution, density, renderer, fonts, orientation, locale, theme, system bars, and animation policy consistent. Use deterministic app data and a settled screen.
 - Compare captured PNGs at their native size. Use the same crop or color conversion for both inputs when the project defines one. Record that transform.
-- Use an existing project comparator first. The bundled [compare_pixels.py](scripts/compare_pixels.py) requires Python 3.10+ and Pillow in the active environment. It compares every channel of decoded 8-bit RGBA pixels, including alpha.
+- Use an existing project comparator first. The bundled [compare_pixels.py](scripts/compare_pixels.py) compares every channel of decoded 8-bit RGBA pixels, including alpha.
 - Use an approved baseline and fresh output paths. The script does not overwrite captures or diffs.
 
 ```sh

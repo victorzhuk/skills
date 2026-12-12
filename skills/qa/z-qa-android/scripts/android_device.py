@@ -4,6 +4,8 @@ import sys
 import time
 from pathlib import Path
 
+from screenshot_png import read_screenshot
+
 
 def adb(serial, *args, timeout=15):
     return subprocess.run(
@@ -56,10 +58,7 @@ def main():
             adb(args.serial, "shell", "input", "tap", str(args.x), str(args.y))
         else:
             png = adb(args.serial, "exec-out", "screencap", "-p")
-            if not png.startswith(b"\x89PNG\r\n\x1a\n") or not png.endswith(
-                b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
-            ):
-                raise RuntimeError("Device did not return a complete PNG stream")
+            read_screenshot(png).close()
             with args.output.open("xb") as output:
                 output.write(png)
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
