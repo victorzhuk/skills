@@ -49,6 +49,51 @@ class GitFilterTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIsNone(guard.check(command, "/tmp"))
 
+    def test_comments_stop_at_newline_and_only_begin_at_word_boundaries(self):
+        for command in [
+            "git status # inspect only\ngit push",
+            "echo example # trailing backslash \\\ngit push",
+            "echo value#suffix; git push",
+            "echo \\#; git push",
+            "echo '#' && git push",
+            'echo "#"; git push',
+            "echo a\\ #b; git push",
+        ]:
+            with self.subTest(command=command):
+                self.assertEqual(guard.check(command, "/tmp"), "Git push")
+        for command in [
+            "git status # ignored ; git push \" $PWD",
+            "echo ';' git push",
+            'echo "x\ngit push"',
+            "echo \\; git push",
+            "echo # ignored '\ngit worktree list",
+        ]:
+            with self.subTest(command=command):
+                self.assertIsNone(guard.check(command, "/tmp"))
+
+    def test_expansion_checks_stay_with_their_command(self):
+        for command in [
+            'echo "$PWD" && git worktree list',
+            'git status\necho "$USER"',
+            'git diff --stat; cat < input',
+            "git log --grep='$PWD'",
+            'git log --grep="\\$PWD"',
+        ]:
+            with self.subTest(command=command):
+                self.assertIsNone(guard.check(command, "/tmp"))
+        for command in ['echo ok; git -C "$PWD" status', 'git diff > out; echo ok']:
+            with self.subTest(command=command):
+                self.assertIsNotNone(guard.check(command, "/tmp"))
+
+    def test_literal_arguments_and_malformed_input(self):
+        self.assertEqual(
+            guard.literal_segments("git -C 'repo #1' log --grep='' \\; ''"),
+            [(["git", "-C", "repo #1", "log", "--grep=", ";", ""], False)],
+        )
+        for command in ["git status '", 'git status "', "git status \\"]:
+            with self.subTest(command=command):
+                self.assertEqual(guard.check(command, "/tmp"), "cannot parse shell command")
+
     def test_effective_repository_for_merged_branch(self):
         with patch.object(guard.subprocess, "run") as run:
             run.return_value.returncode = 0
@@ -103,6 +148,8 @@ class GitFilterTests(unittest.TestCase):
                 "cd other && git branch -D topic",
                 "GIT_DIR=other git branch -D topic",
                 "git -c core.bare=true branch -D topic",
+                "git status # inspect\ngit branch -D topic",
+                'echo "$PWD"; git branch -D topic',
             ]:
                 self.assertIsNotNone(guard.check(command, "/tmp"))
             run.assert_not_called()
