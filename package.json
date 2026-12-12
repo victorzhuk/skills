@@ -20,7 +20,7 @@
     "test:android": "python3 -B scripts/test-android.py",
     "eval:skills": "node scripts/evaluations.mjs",
     "changeset": "changeset",
-    "version": "changeset version",
+    "version": "changeset version && npm install --package-lock-only --offline --ignore-scripts --no-audit --no-fund",
     "scan": "node scripts/scan-skills.mjs"
   },
   "devDependencies": {

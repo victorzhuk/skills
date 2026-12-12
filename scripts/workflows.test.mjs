@@ -24,7 +24,16 @@ test("only a validated master push can version or tag the catalog", () => {
   }
   assert.deepEqual(workflow.permissions, { contents: "read" });
   assert.equal(job.permissions.contents, "write");
+  const action = job.steps.find(step => step.uses?.startsWith("changesets/action@"));
+  assert.equal(action.with.version, "npm run version");
   assert.ok(job.steps.some(step => step.run?.includes('git rev-parse HEAD') && step.run.includes('$GITHUB_SHA')));
+});
+
+test("the lockfile and its root package match the catalog version", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+  assert.equal(lock.version, manifest.version);
+  assert.equal(lock.packages[""].version, manifest.version);
 });
 
 test("actions are immutable and test jobs inherit read-only access", () => {
