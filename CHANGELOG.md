@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0
+
+### Minor Changes
+
+- Add Rust skills for GPUI window lifecycle, controls and Linux qualification.
+
+### Patch Changes
+
+- Keep Go coverage and profiling examples headless. Reject stale GPUI drops and mask secrets on window restore. Add selection cases for every catalog skill.
+
 ## 0.17.2
 
 ### Patch Changes
