@@ -93,6 +93,13 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-rust-web` | Review a Rust HTTP route where authorization middleware runs after a write. | Prove rejection precedes the side effect. |
 | `z-rust-web` | Verify a body size limit through a Rust endpoint's actual middleware. | Check above-limit rejection and valid delivery. |
 | `z-rust-core` | A Rust task owns a lock across await and fails to stop. | Trace ownership and cancellation without assuming HTTP. |
+| `z-rust-gpui` | Two tray clicks recreate two GPUI windows and lose my draft. | Coalesce activation while opening and preserve the draft with secrets masked. |
+| `z-rust-gpui` | Our combined Rust build opens GPUI. Does the optional GTK build still work? | Test alternate-only startup with default features disabled. |
+| `z-rust-gpui-controls` | Tab selects an invisible GPUI preference below the last visible card. | Inspect bounds after layout and verify the focus ring enters the viewport. |
+| `z-rust-gpui-controls` | Filtering during a GPUI drag moves the wrong row. | Revalidate owner, IDs, filter and revision at drop and verify no stale write. |
+| `z-rust-gpui-linux` | Our GPUI latency detector sees responses while nobody types. | Check the noise control and sensitivity before scoring. |
+| `z-rust-gpui-linux` | The GPUI candidate beats GTK but misses the absolute p95 limit. Can it ship? | Enforce both required budgets and check artifact identity. |
+| `z-rust-gtk4` | A Relm4 preferences page clips its GTK controls. | Inspect GTK layout without applying GPUI scroll APIs. |
 | `z-go-bench-ab` | Interleave Go benchmarks so machine drift cannot favor one implementation. | Inspect arm order and matched work. |
 | `z-go-perf-gate` | May we release when Go benchmark timing is noisy and allocations regressed? | Enforce the agreed allocation limit independently. |
 | `z-web-performance` | Check mobile LCP and INP field data for a rendering regression. | Use matched field cohorts and p75. |

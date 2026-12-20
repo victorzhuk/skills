@@ -301,10 +301,13 @@ QA planning and autonomous API, browser, performance, and failure-triage workflo
 
 ### Rust
 
-Rust core, web, and GTK/libadwaita desktop guidance.
+Rust core, web, GPUI and GTK/libadwaita desktop guidance.
 
 - **[z-rust-core](./skills/rust/z-rust-core/SKILL.md)** — Design Rust ownership, lifetimes, traits, error types, and async tasks.
 - **[z-rust-ephyra](./skills/rust/z-rust-ephyra/SKILL.md)** — Check Rust metamorphic relations and replay reduced Ephyra counterexamples.
+- **[z-rust-gpui](./skills/rust/z-rust-gpui/SKILL.md)** — Build a GPUI shell and restore windows from tray or second launch.
+- **[z-rust-gpui-controls](./skills/rust/z-rust-gpui-controls/SKILL.md)** — Fix GPUI layout, keyboard focus and persisted list moves.
+- **[z-rust-gpui-linux](./skills/rust/z-rust-gpui-linux/SKILL.md)** — Measure GPUI input latency and verify Linux release evidence.
 - **[z-rust-gtk4](./skills/rust/z-rust-gtk4/SKILL.md)** — Build GTK4 desktop interfaces in Rust with relm4 and libadwaita.
 - **[z-rust-web](./skills/rust/z-rust-web/SKILL.md)** — Review Rust HTTP routes, middleware, or adapters with the project's framework and runtime.
 

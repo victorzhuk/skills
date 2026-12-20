@@ -1,5 +1,13 @@
 # z-* Skill Inventory
 
+## GPUI desktop experience
+
+These skills generalize Linux desktop migration and measurement findings from a Rust application.
+
+- [z-rust-gpui](../skills/rust/z-rust-gpui/SKILL.md) — Build a GPUI shell and restore windows from tray or second launch.
+- [z-rust-gpui-controls](../skills/rust/z-rust-gpui-controls/SKILL.md) — Fix GPUI layout, keyboard focus and persisted list moves.
+- [z-rust-gpui-linux](../skills/rust/z-rust-gpui-linux/SKILL.md) — Measure GPUI input latency and verify Linux release evidence.
+
 ## Resource saturation
 
 [`z-resource-saturation`](../skills/engineering/z-resource-saturation/SKILL.md) applies [Brendan Gregg's USE method](https://www.brendangregg.com/usemethod.html) to host and service limits.

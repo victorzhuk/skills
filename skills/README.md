@@ -16,6 +16,6 @@ Reusable z-prefixed agent skills, grouped by domain. Directory names and frontma
 - **[Product](./product/README.md)** — 7 skills. Idea-to-OpenSpec pipeline: market research, grilling, design briefs, cloud-design handoff, and PRD authoring.
 - **[Python](./python/README.md)** — 1 skill. Python tooling baseline and framework routing for FastAPI, Django, Flask, and data/LLM work.
 - **[QA](./qa/README.md)** — 9 skills. Readable acceptance contracts, QA planning, and Android, API, browser, performance, and failure-triage workflows.
-- **[Rust](./rust/README.md)** — 4 skills. Rust property testing, core, web, and GTK/libadwaita desktop guidance.
+- **[Rust](./rust/README.md)** — 7 skills. Rust property testing, core, web, GPUI and GTK/libadwaita desktop guidance.
 - **[TypeScript](./typescript/README.md)** — 6 skills. TypeScript house conventions, React/Next.js App Router patterns, and Telegram Mini App client development.
 - **[Writing](./writing/README.md)** — 3 skills. Documentation, prose de-slopping, and Russian technical register.
