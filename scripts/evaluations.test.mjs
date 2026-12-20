@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { discoverCatalog } from "./catalog.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -13,6 +15,14 @@ const prompts = run("prompts");
 assert.equal(prompts.status, 0, prompts.stderr);
 const cases = prompts.stdout.trim().split("\n").map(line => JSON.parse(line));
 const idOf = text => cases.find(row => row.request.includes(text)).id;
+
+test("every catalog skill has an expected first-choice case", () => {
+  const { skills } = discoverCatalog(fileURLToPath(new URL("..", import.meta.url)));
+  const source = readFileSync(new URL("../docs/skill-evaluations.md", import.meta.url), "utf8");
+  const choices = source.split("\n").filter(line => line.startsWith("| `")).map(line => line.split("|")[1]);
+  const covered = new Set(choices.join(" ").match(/z-[a-z0-9-]+/g));
+  assert.deepEqual([...skills.keys()].filter(name => !covered.has(name)), []);
+});
 
 test("export only stable IDs and requests, including bilingual and negative cases", () => {
   assert.ok(cases.length >= 73);

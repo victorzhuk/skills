@@ -5,8 +5,8 @@
       "id": "static_parse_limit",
       "severity": "LIMIT",
       "path": "SKILL.md",
-      "fingerprint": "b97fd1b7086d7a84ff1720bbb79f07747fcfd5f331605ca0a14be26d08c2d05d",
-      "reason": "Reviewed diagnostic commands and Go route strings. The profiling listener binds to loopback. Attaching a debugger requires a supplied process ID."
+      "fingerprint": "13fa2f113fd30f68daded18f60de7923f7b2ad9aa1ed7ba009364403fceaa4fb",
+      "reason": "Reviewed Go routes and diagnostic commands. Profile requests use bounded loopback calls and text output. Delve attach requires an explicit process ID."
     }
   ]
 }

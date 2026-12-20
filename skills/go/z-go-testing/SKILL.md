@@ -166,7 +166,7 @@ Use the project wrapper or the caller's specified command. For standalone runs, 
 | `timeout 15m go test -parallel 4 -p 2 -timeout 10m -tags=integration ./...` | integration build tag |
 | `timeout 15m go test -parallel 4 -p 2 -timeout 10m -bench=. -benchmem ./...` | benchmarks |
 | `timeout 15m go test -parallel 4 -p 2 -timeout 10m -fuzz=FuzzName -fuzztime 30s ./path/to/package` | fuzzing — `-fuzztime` or it never stops |
-| `timeout 5m go test -parallel 4 -p 2 -timeout 5m -coverprofile=c.out ./... && go tool cover -html=c.out` | coverage |
+| `timeout 5m go test -parallel 4 -p 2 -timeout 5m -coverprofile=c.out ./... && go tool cover -html=c.out -o coverage.html` | coverage |
 
 ## Do not
 

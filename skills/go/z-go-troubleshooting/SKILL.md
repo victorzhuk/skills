@@ -21,7 +21,7 @@ description: "Debug Go crashes, hangs, races, leaks, and latency. Use for race r
 | Wrong output | Reproduce the observed value. Check error handling and boundary inputs. |
 | Panic / crash | `GOTRACEBACK=all ./app`, read the full stack |
 | Flaky / race | `timeout 5m go test -parallel 4 -p 2 -race -timeout 5m ./...` |
-| Hang | `curl 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2'` on the diagnostic listener |
+| Hang | `curl -fsS --max-time 10 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2'` on the diagnostic listener |
 | High CPU | pprof CPU profile → flamegraph |
 | Memory growing | pprof heap profile (`allocs` vs `inuse_space`) |
 | High p99 latency | mutex + block + goroutine profiles together |
@@ -64,7 +64,7 @@ GORACE="log_path=/tmp/race" timeout 5m go test -parallel 4 -p 2 -race -timeout 5
 
 For a running service with an accessible diagnostic endpoint:
 ```sh
-curl 'http://localhost:6060/debug/pprof/goroutine?debug=2'
+curl -fsS --max-time 10 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2'
 ```
 
 The default `SIGABRT` handler prints stacks and terminates the process. Use it only with authorization to terminate the process.
@@ -91,24 +91,24 @@ func serveProfiles() error {
 
 The route patterns require Go 1.22 or later. Handle the returned server error in the caller. [HTTP profiling](https://pkg.go.dev/net/http/pprof)
 
-Capture profiles:
+Check that `go tool pprof` is available. Print each profile as a text report.
 ```sh
 # CPU (30s)
-go tool pprof -http=127.0.0.1:8080 'http://127.0.0.1:6060/debug/pprof/profile?seconds=30'
+timeout 60s go tool pprof -top 'http://127.0.0.1:6060/debug/pprof/profile?seconds=30'
 
 # Heap
-go tool pprof -http=127.0.0.1:8080 http://127.0.0.1:6060/debug/pprof/heap
+timeout 60s go tool pprof -top http://127.0.0.1:6060/debug/pprof/heap
 
 # Goroutines
-go tool pprof -http=127.0.0.1:8080 http://127.0.0.1:6060/debug/pprof/goroutine
+timeout 60s go tool pprof -top http://127.0.0.1:6060/debug/pprof/goroutine
 
 # Enable mutex sampling with a positive runtime.SetMutexProfileFraction value.
-go tool pprof -http=127.0.0.1:8080 http://127.0.0.1:6060/debug/pprof/mutex
+timeout 60s go tool pprof -top http://127.0.0.1:6060/debug/pprof/mutex
 ```
 
 Compare heap snapshots to isolate a leak:
 ```sh
-go tool pprof -base base.pb.gz current.pb.gz
+go tool pprof -top -base base.pb.gz current.pb.gz
 ```
 
 ## Delve (breakpoint debugging)

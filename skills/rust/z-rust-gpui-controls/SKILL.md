@@ -31,10 +31,11 @@ Check visible focus in rendered frames. A changed focus ID can still leave the c
 
 Use a separate drag grip so nested buttons cannot start a move.
 Send pointer and keyboard moves through the same operation.
-Capture the owner, stable IDs and collection revision at drag start.
-Recheck them at drop. Reject stale, missing, cross-owner and self targets without a write.
+Capture the owner, stable IDs, active filter and collection revision at drag start.
+Reject the drop without a write if the filter, revision or owner changed.
+Reject missing IDs and self targets.
 If visible positions cannot determine stored order, disable moves while filtered.
-Check the filter again at drop and keyboard invocation.
+Apply the same filter restriction to keyboard moves.
 
 For first-match rules, render contiguous runs in stored order.
 For example, A1, B1, A2 needs three headers. Combining both A runs can change the winner.

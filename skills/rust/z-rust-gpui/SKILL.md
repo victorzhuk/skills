@@ -19,7 +19,7 @@ A combined build can still launch the default frontend.
 Check which window opens from the packaged executable.
 
 Treat the default switch, removal of the alternate and release approval as separate decisions.
-Preserve a supported GTK source build and its launch check. See [[z-rust-gtk4]].
+When GTK remains supported, preserve its source build and launch check. See [[z-rust-gtk4]].
 
 ## Separate the controller from the window
 
@@ -41,7 +41,8 @@ Preserve a supported GTK source build and its launch check. See [[z-rust-gtk4]].
 | Quitting | Prevent activation from reopening the window. |
 
 On creation failure, clear the pending state so the next activation can retry.
-Preserve unsaved edits and layout across recreation. Mask secrets again and reset preview visibility.
+Preserve unsaved edits and layout across recreation.
+Mask secrets and reset preview visibility before showing either a retained or a recreated window.
 Only hide the last window when the user has a working restore path.
 If the tray host disappears while hidden, restore access.
 Route explicit quit through the controller's cleanup path. Keep failed cleanup visible and retryable.
