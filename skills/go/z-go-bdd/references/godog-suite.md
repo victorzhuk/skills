@@ -61,7 +61,7 @@ Set `Paths` relative to the test package working directory. If the BDD package l
 
 ## Commands
 
-Prefer project wrappers:
+Prefer project wrappers. For fresh evidence, verify that the wrapper disables test caching and isolates each run's reports.
 
 ```sh
 make bdd
@@ -71,9 +71,9 @@ BDD_TAGS='@billing && ~@wip' make bdd
 Fallback commands:
 
 ```sh
-timeout 15m go test -parallel 4 -p 2 -timeout 10m ./... -run '^TestBDD$'
-timeout 15m go test -parallel 4 -p 2 -timeout 10m ./internal/billing -run '^TestBDD$/^Gateway_timeout_leaves_order_pending$'
-BDD_TAGS='@critical && ~@wip' timeout 15m go test -parallel 4 -p 2 -timeout 10m ./... -run '^TestBDD$'
+timeout 15m go test -count=1 -parallel 4 -p 2 -timeout 10m ./... -run '^TestBDD$'
+timeout 15m go test -count=1 -parallel 4 -p 2 -timeout 10m ./internal/billing -run '^TestBDD$/^Gateway_timeout_leaves_order_pending$'
+BDD_TAGS='@critical && ~@wip' timeout 15m go test -count=1 -parallel 4 -p 2 -timeout 10m ./... -run '^TestBDD$'
 ```
 
 ## Step definitions
@@ -92,9 +92,10 @@ Use gherkingen to generate boilerplate from `.feature` files when the project ac
 
 ```sh
 go install github.com/hedhyw/gherkingen/v4/cmd/gherkingen@v4.1.1
-gherkingen features/billing/payment.feature > internal/billing/payment_feature_test.go
+gherkingen features/billing/payment.feature
 ```
-`@latest` is the alternative when the pin is not required.
+Inspect stdout only after the generator succeeds. Discard partial output on failure.
+Merge missing cases into existing tests by hand. Never redirect generated stubs over an existing test file.
 
 If the project already pins another major version, use that version. gherkingen v4 enables `t.Parallel()` by default; disable it for shared fixtures:
 

@@ -7,9 +7,11 @@ description: "Record agreed terms and decisions during an interview when the use
 
 ## Resolve open questions
 
-Check the brief against existing records and code. Ask one unresolved question at a time, starting with prerequisites.
-Explain the trade-offs and recommend an option when a choice affects the outcome. See [[z-grill-me]] for the full interview.
-For clarification alone, return the brief in chat. Update only the requested records and only for decisions the user confirms.
+Follow the interview in [[z-grill-me]] before every question, including follow-ups about terms or conflicting records.
+Recheck the evidence and prior answers. Ask one unresolved question at a time.
+For supported choices, highlight the recommendation and explain the trade-off. Preserve fixed labels and values.
+When evidence cannot rank the options, ask for the deciding constraint. Ask for missing facts directly.
+For clarification alone, return the brief in chat. Update only the requested records after the user explicitly agrees to each decision.
 
 ## Write the decision
 

@@ -364,6 +364,13 @@ worktree management with the Worktrunk CLI.
 |---|---|---|---|
 | `z-worktrunk` | `engineering` | authored directly in this repo | [`skills/engineering/z-worktrunk/SKILL.md`](../skills/engineering/z-worktrunk/SKILL.md) |
 
+## Phase 16 — Release qualification and backup recovery
+
+| Skill | Category | Origin | Destination |
+|---|---|---|---|
+| `z-backup-recovery` | `infra` | authored directly in this repo | [`skills/infra/z-backup-recovery/SKILL.md`](../skills/infra/z-backup-recovery/SKILL.md) |
+| `z-release-qualification` | `infra` | authored directly in this repo | [`skills/infra/z-release-qualification/SKILL.md`](../skills/infra/z-release-qualification/SKILL.md) |
+
 ## Public cleanup applied
 
 - Updated security guidance from OWASP and MCP primary sources reviewed on 2026-10-13. Added a shared agent-security reference and aligned Go, memory, and skill-authoring boundaries. Sources remain linked beside the guidance.

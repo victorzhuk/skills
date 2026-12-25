@@ -8,7 +8,9 @@ description: "Define domain terms, bounded contexts, aggregate boundaries, and i
 ## Establish the vocabulary
 
 1. Read the project's glossary, specification, and existing decisions. In an OpenSpec project, use its capability specs and change designs for terms and decisions.
-2. Ask how the business names each concept. Record the term, its meaning, and any ambiguous synonyms.
+2. Reuse settled terms. Follow [[z-grill-me]] only when missing or conflicting definitions affect behavior.
+   Ask for a business fact directly. For a naming choice, highlight the best supported term and explain why.
+   Record each agreed term, its meaning, and any ambiguous synonyms.
 3. Use each term consistently within its context. For example, a billing account and an authentication account can have different invariants.
 4. Identify mismatches in code, tests, or contracts. For public names, plan compatibility before a rename.
 5. Update the authoritative record when a definition changes. Keep one glossary for the same context.

@@ -1,6 +1,6 @@
 ---
 name: z-verify-before-done
-description: "Verify claims about a fix, build, test, or completed requirement. Match each claim to evidence from the current revision and scope. See [[z-testing-strategy]] for test selection."
+description: "Verify whether a fix, build, test, or requirement is complete. Check if a previous commit, local fixture, or staging result proves the required outcome on the current revision and target. See [[z-testing-strategy]] for test selection."
 ---
 
 # Verify a completion claim
@@ -19,11 +19,17 @@ description: "Verify claims about a fix, build, test, or completed requirement. 
 
 ## Verify the result
 
+Before running, list the required scenarios and at least one observable assertion for each. Empty selection or zero assertions cannot pass.
+Match each result to its scenario, fixture, action, revision, artifact digest where applicable, and actual environment or device.
+Keep local, staging, and production evidence separate. Substituting a mock, another target, or a different build requires explicit agreement to change acceptance.
+
 1. Identify the revision, inputs, environment, and scope of the claim.
 2. Run the command that proves the claim. Use the exact command when the caller supplies one.
 3. Read the exit status, failures, skips, and warnings. A partial run supports only its observed scope.
 4. Report the evidence beside the claim. If a prerequisite is missing, identify the unverified outcome.
 
-Reuse evidence when it covers the same revision, inputs, environment, and scope.
+Report PASS only for a complete match. Use FAIL for a violated assertion, BLOCKED for an unmet prerequisite, and NOT RUN for unexecuted checks.
+Keep skip reasons, missing results, and flaky attempts visible. None establish acceptance.
+Reuse evidence when it covers the same revision, artifact, inputs, environment, and scope.
 After a relevant change, repeat the affected command. A compatible cache hit can supply evidence under the project's cache policy.
 See [[z-testing-strategy]] for test depth and [[z-systematic-debugging]] for failure investigation.

@@ -1,6 +1,6 @@
 ---
 name: z-qa-android
-description: "Test Android apps with adb, a headless emulator, or a physical device. Use for APK smoke tests, scripted interactions, and exact screenshot comparison. See [[z-qa-browser]] for browser flows."
+description: "Test Android apps with adb, a headless emulator, or a physical device. Use for APK smoke tests, scripted interactions, screenshot comparison, or staging checks for a sideload or store build. See [[z-qa-browser]] for browser flows."
 ---
 
 # Android device QA
@@ -115,6 +115,10 @@ Use masks or tolerance only when the visual contract explicitly permits them. Us
 
 ## Verify
 
+- Confirm the installed package, version, signing identity, distribution channel, and backend target against the candidate.
+  For store acceptance, use the required track and device. A sideload covers only that build and install path.
+- Trace the test account's action through staging and verify the durable result after relaunch.
+  Report emulator, physical device, and staging evidence separately. Mark missing required access as blocked.
 - Record target profile, app build, scenarios, assertions, result, and artifact paths. Report unavailable targets or unexecuted scenarios.
 - For screenshot comparisons, record baseline identity, image dimensions, changed pixel count, and diff path when available.
 - Verify that a missing device fails and that one changed pixel fails before relying on a new regression flow.

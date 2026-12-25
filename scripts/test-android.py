@@ -71,6 +71,19 @@ class Screenshots(unittest.TestCase):
         self.assertEqual(self.compare().returncode, 1)
         self.assertFalse(self.diff.exists())
 
+    def test_extra_data_after_first_png(self):
+        original = self.baseline.read_bytes()
+        for suffix in (original, b"trailing bytes" + original[-12:]):
+            with self.subTest(size=len(suffix)):
+                self.baseline.write_bytes(original + suffix)
+                self.assertEqual(self.capture().returncode, 1)
+                self.assertFalse(self.actual.exists())
+                self.baseline.write_bytes(original)
+                self.actual.write_bytes(original + suffix)
+                self.assertEqual(self.compare().returncode, 2)
+                self.assertFalse(self.diff.exists())
+                self.actual.unlink()
+
     def test_corrupt_png_checksum(self):
         original = self.baseline.read_bytes()
         data = bytearray(original)

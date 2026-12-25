@@ -1,6 +1,6 @@
 ---
 name: z-session-handoff
-description: "Prepare a session handoff with the goal, verified state, decisions, evidence, and next action. Use when another session must resume work. Redact secrets."
+description: "Hand off a session or resume interrupted work. Record verified state, decisions, evidence, blockers, and the next action. Recheck prerequisites when the deployment or artifact digest changes. Redact secrets."
 ---
 
 # Session handoff
@@ -19,6 +19,10 @@ Write a handoff that another session can use without prior context. Use the requ
 ## Reference existing records
 
 Link to the plan, decision, issue, commit, or diff that contains the detail. Record decisions that otherwise exist only in the conversation.
+
+For interrupted work, keep one short entry per blocker. Include target, revision, artifact digest if built, environment, last evidence, blocker, owner if known, observable resume condition, and next action.
+On resume, recheck changed prerequisites first. Compare live state with the recorded target and mark affected evidence stale.
+Continue from the first unmet condition. Preserve settled decisions and recheck authorization before any pending side effect.
 
 ## Redact
 

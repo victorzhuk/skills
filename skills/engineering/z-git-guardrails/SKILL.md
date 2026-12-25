@@ -32,7 +32,9 @@ Worktree-based flows delete branches and worktrees as routine cleanup, so the ho
 
 ## Steps
 
-1. **Resolve scope.** Use the requested project or user installation. Ask only if that choice remains unspecified.
+1. **Resolve scope.** Honor the requested project or user installation. Check existing settings and prior decisions.
+   If scope remains open, follow [[z-grill-me]] before writing. Highlight the best supported scope and explain its reach.
+   Project settings cover one repository. User settings affect other projects too. Wait for the user's choice.
 2. **Copy both scripts** to the chosen `hooks/` directory and make the `.sh` entry point executable. Check that Python 3 and Git are available.
 3. **Wire the hook** into the chosen settings file — merge into any existing `hooks.PreToolUse` array, don't overwrite:
 

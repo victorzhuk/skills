@@ -11,7 +11,9 @@ Resolve by intent and preserve unrelated work.
 
 1. Identify the merge, rebase, or cherry-pick and its current commit. Record conflicting paths and pre-existing staged and unstaged changes.
 2. Read each side's commits and relevant PRs or tickets. Explain why each change exists.
-3. Preserve both intents when compatible. Use the caller's stated goal to resolve differences. Escalate a choice that the evidence cannot settle.
+3. Preserve both intents when compatible. Use the caller's stated goal to resolve differences.
+   For an unresolved choice, follow [[z-grill-me]]. Explain each option's effect on behavior and highlight the best supported resolution.
+   Wait for the user's decision before applying that resolution.
 4. Run the applicable project commands through their wrappers with the required limits. Fix failures from the resolution.
 5. Stage resolved paths explicitly. Compare the entire staged diff with the initial state. If it includes unrelated staged work, stop before committing.
 6. Continue the actual operation within the caller's authorization. Use the continuation for the active operation. Report any remaining conflicts.

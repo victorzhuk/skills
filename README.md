@@ -236,6 +236,8 @@ Go engineering discipline: architecture, testing, database, observability, secur
 
 Deployment discipline across Kubernetes, Terraform/OpenTofu, self-hosted VPS targets, and the GitHub Actions pipelines that ship to them.
 
+- **[z-backup-recovery](./skills/infra/z-backup-recovery/SKILL.md)** — Verify isolated restores, data integrity, and recovery objectives.
+- **[z-release-qualification](./skills/infra/z-release-qualification/SKILL.md)** — Check release readiness across pinned builds, clients, and environments.
 - **[z-container-metadata](./skills/infra/z-container-metadata/SKILL.md)** — Set OCI image annotations and Dockerfile labels.
 - **[z-k8s-deploy](./skills/infra/z-k8s-deploy/SKILL.md)** — Deploy Kubernetes workloads with Helm and verify rollout and recovery.
 - **[z-terraform](./skills/infra/z-terraform/SKILL.md)** — Plan and review Terraform or OpenTofu changes.

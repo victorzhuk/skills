@@ -6,6 +6,8 @@ Deployment discipline across Kubernetes, Terraform/OpenTofu, self-hosted VPS tar
 
 Model- or user-reachable via skill name and trigger phrasing.
 
+- **[z-backup-recovery](./z-backup-recovery/SKILL.md)** — Verify isolated restores, data integrity, and recovery objectives.
+- **[z-release-qualification](./z-release-qualification/SKILL.md)** — Check release readiness across pinned builds, clients, and environments.
 - **[z-container-metadata](./z-container-metadata/SKILL.md)** — Set OCI image annotations and Dockerfile labels.
 - **[z-k8s-deploy](./z-k8s-deploy/SKILL.md)** — Deploy Kubernetes workloads with Helm and verify rollout and recovery.
 - **[z-terraform](./z-terraform/SKILL.md)** — Plan and review Terraform or OpenTofu changes.

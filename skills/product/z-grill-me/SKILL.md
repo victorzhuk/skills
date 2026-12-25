@@ -1,6 +1,6 @@
 ---
 name: z-grill-me
-description: "Clarify a request or sharpen a prompt before implementation. Check the brief against code and project records. Ask one unresolved question at a time. Use [[z-grill-with-docs]] to record decisions."
+description: "Clarify a brief or sharpen a prompt before implementation. Start or resume a requirements interview, check prior answers, and ask one unresolved question at a time. Highlight the best supported option and preserve fixed answer values. Use [[z-grill-with-docs]] to record decisions."
 ---
 
 # Clarify a request
@@ -22,10 +22,20 @@ For a prompt-only request, return the verified brief here.
 
 ## Interview
 
-Ask one question per turn about an unresolved decision that affects the outcome. Resolve prerequisites first.
-For concrete choices, give the alternatives, their trade-offs, and a recommendation with its reason.
-Use a structured question when the host supports the options. Use prose for an open question.
-Surface contradictions as they appear. Stop when another answer would not change a decision.
+Before every question, including follow-ups, repeat these steps.
+
+1. Check the premise against the brief, relevant evidence, and previous answers. On resume, recheck changed prerequisites. Surface any conflict.
+2. Drop settled or immaterial questions. Preserve required approvals. Stop when no decisions or approvals remain.
+3. Pick one unresolved decision, starting with prerequisites. State what depends on it. Rebuild dependent choices after the answer.
+4. Discard options that violate known constraints. Compare the remaining options against the user's goal.
+
+Ask one question per turn. If the evidence cannot distinguish the options, ask for the deciding constraint first.
+Otherwise, put the best option first and explain why it fits. Give each option's main trade-off.
+Use a structured choice when available. Mark the first option `(Recommended)` unless the interface already labels it.
+A checked control alone is insufficient. Preserve fixed option values and order. If labels are fixed, name the recommendation in the question.
+In prose, bold the option and its label together, for example **Keep drafts private (Recommended)**.
+If only the user knows a missing fact, ask for it directly. Never invent an answer to recommend.
+Wait for the user's decision. A recommendation or preselection never grants approval. Never preselect a destructive action.
 
 ## Close
 

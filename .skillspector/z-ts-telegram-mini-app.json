@@ -5,8 +5,8 @@
       "id": "static_parse_limit",
       "severity": "LIMIT",
       "path": "SKILL.md",
-      "fingerprint": "409ec5ab79173c5ba0ba678c543e9cbc83a2fae41660b3daa319284a9a060a35",
-      "reason": "Reviewed the TypeScript template literal for launch data. The example sends it only to the same-origin application endpoint and keeps the bot token server-side."
+      "fingerprint": "5309e6a702fcf456aaeb5138b06c6f1a75a7ecb5c473b2e621173b3f36ea654d",
+      "reason": "The launch header sends data to the same-origin application endpoint. Screen teardown releases both listeners and blocks late button updates. Staging evidence excludes raw launch data."
     }
   ]
 }

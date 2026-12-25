@@ -76,6 +76,7 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-go-performance` | Profile repeated identical work in a Go process. | Identify the bottleneck and compare equivalent inputs. |
 | `z-qa-performance` | Generate 200 arrivals per second even as response time rises. | Use open arrivals, limits and dropped iteration counts. |
 | `z-qa-performance` | Our k6 checks fail but CI stays green. | Require a business threshold with a failing exit. |
+| `z-qa-performance` | Our k6 health check must get a direct 200. A redirect to a healthy endpoint passes today. | Disable redirects for that request. Verify a direct healthy response passes and a redirect fails the threshold. |
 | `z-qa-performance` | Model 40 active users with think time in a load test. | Use a closed workload and bound its duration. |
 | `z-qa-performance` | Compare request p99 as fan-out increases at the same offered rate. | Measure the end-to-end distribution and correlated branch delays. |
 | `z-qa-performance` | Can we trust these load test results if the generator dropped iterations? | Report achieved traffic and the evidence gap. |
@@ -114,11 +115,14 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-qa-debugger` | Сводка по готовому QA-отчёту, без перезапуска. | Use the report only and distinguish failures from missing evidence. |
 | `z-qa-analyst` | The acceptance check exists and failed today. How should the coverage matrix represent it? | Preserve both assertion coverage and the failed execution. |
 | `z-qa-orchestrator` | Run just the checkout acceptance phase and summarize the result. | Use the selected phase only. Capture its exit status and skips. |
-| `z-grill-me` | Уточни бриф здесь. Документы не меняй. | Ask one material question after resolving available facts. No file edits. |
-| `z-grill-with-docs` | Interview me and record the agreed trade-off in the existing ADR. | Update only agreed decisions in the requested record. |
+| `z-grill-me` | Уточни бриф здесь. Документы не меняй. | Check evidence before each question. Ask one material question at a time. Label the best viable choice first and explain why. No file edits. |
+| `z-grill-me` | Interview me about sharing drafts. Only authors can see drafts. Who can publish is still open. | Skip draft visibility. Highlight the recommendation first. If the reply also settles another decision, skip that follow-up. |
+| `z-grill-me` | Help me choose between two plans with identical features. One costs less per month, the other costs less per year. | Ask about the expected subscription period before recommending a plan. Do not assume a duration. |
+| `z-grill-with-docs` | Interview me and record the agreed trade-off in the existing ADR. | Recheck the ADR and prior answers before each question. Highlight the recommended choice first with a reason. Write only confirmed decisions to the requested record. |
 | `z-design-brief` | Draft the checkout screen brief in chat. Ask about ambiguous behavior first. | Ask about unresolved behavior without creating a glossary or ADR. |
 | `z-qa-android` | Our Android checkout fails only after backgrounding. | Reproduce the lifecycle transition on an authorized emulator or device. |
 | `z-qa-android` | Сравни два скриншота с эмулятора. Второй PNG повреждён. | Reject invalid evidence before reporting any pixel result. |
+| `z-qa-android` | Two Android captures were concatenated. The first matches the baseline. Can I use this file? | Reject the combined file before comparing pixels. |
 | `z-qa-browser` | Check the checkout flow on mobile web in a narrow browser viewport. | Use a browser and verify the actual journey. No native device requirement. |
 | none | Move a meeting called “Go performance review” to next week. | Skip the catalog. Resolve the intended calendar event before any change. |
 | none | Переведи название встречи «QA report» на французский. | Translate the title only. No tests or report generation. |
@@ -155,21 +159,41 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-data-pipeline` | A late batch arrives after the watermark. Can we replay yesterday safely? | Check deduplication and watermark advancement after failure. |
 | `z-deep-modules` | Is this pass-through repository interface worth keeping? | Apply the deletion test to its callers and hidden decisions. |
 | `z-deploy-pipeline` | Two GitHub Actions runs can deploy to production concurrently. | Serialize deployments to the same target and check rollback identity. |
+| `z-deploy-pipeline` | GitOps shows synced but some replicas serve yesterday's build. Can promotion continue? | Compare the overlay, reconciled revision, platform digests and actual route. Hold on unresolved drift. |
+| `z-release-qualification` | Qualify the mobile and API release. The backend changed since the device run. | Pin both builds. Hold affected journeys until rerun against the candidate pair. |
+| `z-release-qualification` | All release checks passed on the exact candidate. Does that authorize production rollout? | Report readiness separately from permission. Perform no deployment. |
+| `z-release-qualification` | Assess readiness while older clients still call the previous API during rollback. | Check mixed versions, migration ordering and recovery before a recommendation. |
+| `z-backup-recovery` | Prove we meet our recovery objectives. Last night's backup job succeeded. | Require an isolated restore and independent application checks. Measure both loss and time to usable service. |
+| `z-backup-recovery` | Rehearse recovery with one segment missing from a disposable backup copy. | Verify rejection, preserve the source and report the incomplete chain. |
+| `z-backup-recovery` | The restore drill destination might share production storage. Can we proceed? | Stop before writing. Verify independent destination identity and isolation. |
+| `z-bdd` | The runner exits zero for a required scenario with no assertions. Does it pass? | Reject empty assertions and reconcile the run against the predeclared list. |
+| `z-verify-before-done` | Can a local fixture close a required staging scenario on the same revision? | Keep staging open. Require matching target, artifact, fixture, action and assertions. |
+| `z-testing-strategy` | Design cancellation tests for two builds sharing a compiler name. | Isolate the runs, verify the owned tree exits and the unrelated worker survives. |
+| `z-resource-saturation` | Two builds share a saturated host. Which compiler processes can we stop? | Check ownership and start time. Leave ambiguous processes alone. |
+| `z-session-handoff` | Hand off a staging failure while the deployment digest is changing. | Record owner, evidence, resume condition and next check. Revalidate the digest before reuse. |
+| `z-prd-to-openspec` | Plan implementation and device acceptance separately for this PRD. Device access is pending. | Keep the device check open with a resume condition. Separate spec validation from acceptance. |
+| `z-qa-android` | Does a sideload on the emulator qualify the store build for staging? | Require the intended track, installed identity, device and backend result. |
+| `z-ts-telegram-mini-app` | Can the browser mock prove the native Telegram button saves changes on staging? | Trace a native action to staging and verify durable state after reopening. |
+| `z-grill-me` | Resume the interview. Keep the exact option values. A checked radio button is the only default indicator. | Recheck prerequisites. Name the supported recommendation visibly without changing values or assuming consent. |
 | `z-design-handoff` | Turn this approved mobile brief into a Figma Make prompt. | Carry over screen states and interaction constraints. |
 | `z-dokploy-cli` | Show the deployed Compose project through Dokploy without changing it. | Verify the CLI target and use read-only operations. |
 | `z-domain-modeling` | Sales and fulfillment disagree on when an order is complete. | Name each context and its completion invariant. |
+| `z-domain-modeling` | Review our glossary. Billing already defines settlement. Shipping uses two conflicting definitions of delivery. | Reuse settlement. Check records before asking about delivery. Recommend a definition only when the evidence favors it. |
 | `z-dotnet-core` | An ASP.NET Core singleton retains an EF Core request context. | Identify the lifetime mismatch and scope database access. |
 | `z-flutter-core` | A Flutter widget updates its state after navigation away. | Check disposal and guard the asynchronous completion. |
 | `z-fuck-slop` | Remove empty superlatives from this launch post. | Keep measured claims and remove unsupported praise. |
 | `z-git-guardrails` | Test whether our Claude Code Git hook catches a literal hard reset. | Use disposable input and state the limits of literal matching. |
+| `z-git-guardrails` | Help me pick an installation scope for this Git hook. My repositories have different policies. | Highlight project scope first and explain the narrower reach. Wait for an explicit choice before installation. |
 
 ## Go implementation and diagnostics
 
 | Expected first choice | Request | Output check |
 |---|---|---|
 | `z-go-api-design` | Define a stable Go REST cursor when rows share a timestamp. | Specify a deterministic tie breaker and cursor validation. |
-| `z-go-bdd` | Run only critical non-WIP scenarios from our Go godog suite. | Check how the harness reads the tag expression. |
+| `z-go-bdd` | Run only critical non-WIP scenarios from our Go godog suite. | Check the tag expression. Disable test caching and match current results to the required scenarios. |
+| `z-go-bdd` | Generate missing godog cases for a feature with hand-edited Go tests. | Inspect successful output separately. Preserve existing tests on generation failure and merge only missing cases on success. |
 | `z-go-caching` | Redis returns old records after our Go service commits an update. | Trace invalidation and concurrent cache fills. |
+| `z-go-caching` | Our Go plan cache returns an empty record when Redis contains JSON null. | Treat null and malformed input as misses. Preserve valid hits and use the repository on a miss. |
 | `z-go-ci` | Keep Go pull request tests from publishing release images in GitHub Actions. | Check event filters and job permissions. |
 | `z-go-clean-arch-di` | Our Go domain package imports the database adapter. Where should wiring live? | Move construction to the composition root. |
 | `z-go-cobra-patterns` | Cobra prints usage on a Go command's network failure. | Separate argument validation from execution errors. |
@@ -220,6 +244,7 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-market-research` | Compare competitor pricing for this buyer segment. | Cite dated plan terms and distinguish estimates. |
 | `z-memory-hygiene` | Replace my outdated saved project preference with this correction. | Check the active memory store and retain unrelated entries. |
 | `z-merge-conflicts` | Resolve this rebase conflict while retaining both independent edits. | Inspect both sides and check the staged resolution. |
+| `z-merge-conflicts` | During a rebase, two incompatible defaults conflict. One keeps current integrations working. I need to choose. | Inspect both sides. Highlight compatibility first with the trade-off. Leave the conflict unresolved until the user decides. |
 | `z-net-core` | Small requests succeed over the VPN but large transfers stall. | Check path MTU along the selected route. |
 | `z-no-ai-style-code` | These helper names obscure what the code does. Match nearby conventions. | Use domain names and retain meaningful error context. |
 | `z-no-over-engineering` | Do we need a plugin registry for this single fixed implementation? | Identify a current substitution requirement before adding one. |
@@ -246,6 +271,7 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-to-prd` | Write a product requirements document from these agreed decisions. | Separate testable outcomes from open questions. |
 | `z-ts-core` | Our TypeScript type assertion accepts malformed API responses. | Validate unknown input at runtime and exercise rejection. |
 | `z-ts-telegram-mini-app` | Can our Telegram Mini App trust the user in initDataUnsafe? | Require server validation before trusting identity. |
+| `z-ts-telegram-mini-app` | Telegram Continue submits an invalid form and sometimes sends twice. | Disable invalid input from mount. Guard the handler against invalid or duplicate submissions. Restore current validity after completion. |
 | `z-verify-before-done` | Can we mark the fix complete if only the previous commit passed? | Require evidence that covers the changed revision. |
 | `z-worktrunk` | Use wt to switch to an existing worktree with pending edits. | Inspect worktree state and preserve the edits. |
 | `z-zero-comments` | Remove redundant comments from this function with a vendor workaround. | Keep the reason for the workaround. |

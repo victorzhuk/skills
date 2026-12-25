@@ -9,7 +9,12 @@ def read_screenshot(data):
     except ImportError as error:
         raise RuntimeError("Screenshot verification requires Pillow") from error
 
-    if not data.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
+    offset = 8
+    while offset + 12 <= len(data):
+        if data[offset + 4:offset + 8] == b"IEND":
+            break
+        offset += 12 + int.from_bytes(data[offset:offset + 4], "big")
+    if data[offset:] != b"\x00\x00\x00\x00IEND\xaeB\x60\x82":
         raise RuntimeError("Missing or invalid PNG end marker")
     try:
         with Image.open(BytesIO(data), formats=["PNG"]) as image:

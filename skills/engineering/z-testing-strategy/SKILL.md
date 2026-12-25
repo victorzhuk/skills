@@ -1,6 +1,6 @@
 ---
 name: z-testing-strategy
-description: "Select acceptance and regression tests from the change's risks. Use for E2E scope, lower-level tests, runner limits, and evidence. Use [[z-bdd]] for readable scenarios."
+description: "Select acceptance and regression tests from the change's risks. Use for E2E scope, when to add a unit test, runner limits, isolation of concurrent builds, and cleanup after cancellation. Use [[z-bdd]] for readable scenarios."
 ---
 
 # Select tests for a change
@@ -42,6 +42,11 @@ Add a lower-level test when you can name a residual risk that E2E cannot prove r
 Use the smallest interface that exposes the risk. Preserve existing tests. File counts and coverage percentages cannot establish missing behavior.
 
 ## Bound execution
+
+Before starting, isolate state and give the run its own process scope or container. Record its identity and owned resources.
+When isolation is limited, retain child handles and identify descendants before teardown. Recheck PID, start time, and ownership before signaling.
+On success, failure, timeout, or cancellation, stop only owned work. Never kill by process name. If ownership is uncertain, report the residue.
+Test cleanup with an unrelated same-name worker. Verify it survives and the run releases its children, ports, and temporary state.
 
 Inspect project wrappers first. Bound the entire process, including setup, build, execution, and shutdown.
 Use a per-test or per-binary timeout where supported. Cap worker and build concurrency separately.

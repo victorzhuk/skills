@@ -31,9 +31,8 @@ func (s *Store) GetPlan(ctx context.Context, id string) (*Plan, error) {
     b, err := s.redis.Get(cctx, key).Bytes()
     cancel()
     if err == nil {
-        var p Plan
-        if json.Unmarshal(b, &p) == nil {
-            return &p, nil
+        if p := decodePlan(b); p != nil {
+            return p, nil
         }
     }
 
@@ -54,7 +53,17 @@ func (s *Store) GetPlan(ctx context.Context, id string) (*Plan, error) {
 }
 ```
 
-Use the cached value only after a successful read and decode. See [[z-go-database]] for the repository fallback.
+Decode into a pointer so JSON `null` and invalid JSON both trigger the repository fallback. See [[z-go-database]].
+
+```go
+func decodePlan(data []byte) *Plan {
+    var p *Plan
+    if err := json.Unmarshal(data, &p); err != nil {
+        return nil
+    }
+    return p
+}
+```
 
 ### Invalidate cache-aside entries after commit
 

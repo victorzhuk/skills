@@ -1,6 +1,6 @@
 ---
 name: z-deploy-pipeline
-description: "Configure GitHub Actions deployments with environments, OIDC, image builds, concurrency, and rollback. Use [[z-go-ci]] for Go checks and [[z-k8s-deploy]] for charts."
+description: "Configure GitHub Actions deployments with environments, OIDC, image builds, concurrency, and rollback. Diagnose GitOps drift when synced revisions and running replicas disagree before promotion. Use [[z-go-ci]] for Go checks and [[z-k8s-deploy]] for charts."
 ---
 
 # Deployment workflows
@@ -51,6 +51,11 @@ Check cache support in the selected builder and exporter. `mode=max` can export 
 Check cache hits in the build log. Record the resulting image digest.
 
 ## Deploy and recover
+
+For GitOps, compare the promotion commit and intended digest with the target overlay, reconciled revision, and running image identities across replicas.
+Resolve multi-platform images to the expected platform digests. Check the actual route and environment before smoke tests.
+Hold promotion on drift, mixed versions after rollout, or stale reconciliation. Recover through the declared source of truth and verify convergence again.
+Use [[z-release-qualification]] for the decision across components.
 
 Review the rendered change and artifact before deployment. Bind approval to the exact digest or saved plan.
 

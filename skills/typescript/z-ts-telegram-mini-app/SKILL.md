@@ -78,19 +78,42 @@ syncBackButton();
 const unsubscribe = router.subscribe(syncBackButton);
 ```
 
-Enable the main button for valid input. Disable it and show progress while the request runs. Restore its state from the current form when the request ends. Use a supported secondary button for an alternate action.
+Enable the main button only for valid input while idle. Keep the button synchronized with form changes.
+Use the form's subscription for `onFormChange` and the screen's teardown hook for `onScreenClose`.
+Use a supported secondary button for an alternate action.
 
 ```ts
 mainButton.mount();
-mainButton.setParams({ text: 'Continue', isVisible: true, isEnabled: true });
-mainButton.onClick(handleSubmit);
+let submitting = false;
+let closed = false;
+function syncMainButton() {
+  if (closed) return;
+  mainButton.setParams({
+    text: 'Continue',
+    isVisible: true,
+    isEnabled: !submitting && isFormValid(),
+    isLoaderVisible: submitting,
+  });
+}
+syncMainButton();
+const offFormChange = onFormChange(syncMainButton);
+const offSubmit = mainButton.onClick(handleSubmit);
+onScreenClose(() => {
+  closed = true;
+  offFormChange();
+  offSubmit();
+  mainButton.setParams({ isVisible: false, isLoaderVisible: false });
+});
 
 async function handleSubmit() {
-  mainButton.setParams({ isEnabled: false, isLoaderVisible: true });
+  if (closed || submitting || !isFormValid()) return;
+  submitting = true;
   try {
+    syncMainButton();
     await submit();
   } finally {
-    mainButton.setParams({ isEnabled: isFormValid(), isLoaderVisible: false });
+    submitting = false;
+    syncMainButton();
   }
 }
 ```
@@ -130,6 +153,11 @@ switch (status) {
 Fulfill an order only after the backend verifies the matching payment. Use the bot's `successful_payment` update or reconcile a verified Stars transaction. See [[z-go-telegram-bot]].
 
 ## Verify
+
+Record the client platform and version, Mini App build, backend revision, and target environment.
+For staging acceptance, launch through the intended Telegram entry point with an authorized test account.
+Correlate a native action with the backend result and visible state after reopening. Keep raw launch data out of evidence.
+Report browser, native client, and staging results separately. Mark a required client or backend unavailable as blocked.
 
 Use an HTTPS endpoint reachable from a production Telegram client. Configure the Mini App or menu button in BotFather. Telegram's separate test environment permits HTTP. Restrict SDK mocks to development builds.
 

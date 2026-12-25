@@ -8,7 +8,7 @@ Reusable z-prefixed agent skills, grouped by domain. Directory names and frontma
 - **[Engineering](./engineering/README.md)** — 32 skills. General engineering process, changelog, architecture, repository tooling, skill authoring, and cross-language code-quality doctrine.
 - **[Flutter](./flutter/README.md)** — 1 skill. Flutter mobile client development — Dart 3 essentials, state management, and project structure.
 - **[Go](./go/README.md)** — 48 skills. Go engineering discipline: architecture, testing, database, observability, security, performance, and tooling.
-- **[Infra](./infra/README.md)** — 6 skills. Deployment discipline across Kubernetes, Terraform/OpenTofu, self-hosted VPS targets, and the pipelines that ship to them.
+- **[Infra](./infra/README.md)** — 8 skills. Deployment, release qualification, and recovery across Kubernetes, Terraform/OpenTofu, and self-hosted VPS targets.
 - **[Lisp](./lisp/README.md)** — 1 skill. Embeddable Scheme-flavored Lisp VM and compiler design for host applications.
 - **[Lua](./lua/README.md)** — 1 skill. Lua embedded as a sandboxed scripting layer inside Go and Rust hosts.
 - **[Network](./network/README.md)** — 1 skill. Network fundamentals and debugging discipline — subnetting, routing, DNS, tunnels, and router config.

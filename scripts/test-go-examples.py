@@ -23,6 +23,19 @@ def example(name, prefix):
 
 
 class GoExamples(unittest.TestCase):
+    def test_bdd_commands(self):
+        root = SKILLS / "z-go-bdd"
+        sources = [root / "SKILL.md", *root.glob("references/*.md")]
+        commands = [line for path in sources for line in path.read_text().splitlines()]
+        generators = [line for line in commands if line.startswith("gherkingen ")]
+        self.assertTrue(generators)
+        for line in generators:
+            self.assertNotIn(">", line, line)
+        runs = [line for line in commands if "go test -" in line]
+        self.assertTrue(runs)
+        for line in runs:
+            self.assertIn("-count=1", line, line)
+
     def test_event_writes(self):
         source = skill("clickhouse")
         columns = ["event_id", "event_type", "tenant_id", "occurred_at", "payload"]
@@ -41,6 +54,7 @@ class GoExamples(unittest.TestCase):
     def test_go_contracts(self):
         # Only compile the named examples with the imports and adapters in the fixture.
         blocks = [
+            example("caching", "func decodePlan("),
             example("llm-streaming", "type event struct"),
             example("telegram-bot", "type Bot struct"),
             example("telegram-bot", "type transportError struct"),

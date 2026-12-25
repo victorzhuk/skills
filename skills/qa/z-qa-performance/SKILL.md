@@ -29,7 +29,7 @@ Model user think time only when it belongs to the journey. An arrival-rate execu
 
 Define a threshold for business checks. A failed k6 `check()` alone does not set a failing exit status.
 
-This example requires HTTP 200 and a JSON `status` of `ok`. Set the URL and pass criteria for the service under test.
+This example requires a direct HTTP 200 and a JSON `status` of `ok`. Set the URL and pass criteria for the service under test.
 
 ```javascript
 import http from 'k6/http';
@@ -46,7 +46,7 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get(__ENV.HEALTH_URL, { timeout: '10s' });
+  const res = http.get(__ENV.HEALTH_URL, { timeout: '10s', redirects: 0 });
   let status;
   try {
     status = res.json('status');
@@ -87,6 +87,7 @@ Set the Locust exit policy to reflect the required failure threshold. Use the in
 ## Check the run
 
 - The healthy case passes. A wrong status, invalid body, or failed business assertion fails the run.
+- For the direct health check, verify that a redirect to a healthy endpoint fails without following it.
 - All journeys contribute to the intended failure gate.
 - Report achieved load, dropped work, and generator saturation.
 - Record thresholds, effective limits, sample counts, exit status, and cleanup outcome.

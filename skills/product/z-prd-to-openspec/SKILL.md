@@ -23,6 +23,9 @@ If the project has no OpenSpec configuration, establish the intended location an
 Write each approved slice under the project's change directory. Follow the active schema.
 For the standard layout, describe the change in `proposal.md` and record applicable design decisions in `design.md`.
 Order `tasks.md` according to the agreed test flow. Include acceptance criteria in its checklist.
+Separate implementation tasks from acceptance checks. Give each required check a target, expected observation, and evidence location.
+Keep blocked checks open with the missing prerequisite and resume condition. A checked implementation task or valid spec cannot establish acceptance.
+Record release authorization separately from test results. Use [[z-release-qualification]] for a coordinated rollout.
 Put capability deltas under `specs/`. Link each delta to its authoritative acceptance scenarios.
 Include code or file paths only when they record an established design decision.
 

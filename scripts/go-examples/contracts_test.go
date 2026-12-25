@@ -16,6 +16,19 @@ import (
 	"time"
 )
 
+type Plan struct{ ID string }
+
+func TestDecodePlan(t *testing.T) {
+	for _, data := range []string{"null", " null\n", "{", `{"ID":1}`} {
+		if p := decodePlan([]byte(data)); p != nil {
+			t.Errorf("expected cache miss for %q, got %+v", data, p)
+		}
+	}
+	if p := decodePlan([]byte(`{"ID":"a"}`)); p == nil || p.ID != "a" {
+		t.Fatalf("valid plan lost: %+v", p)
+	}
+}
+
 // Adapters for the context propagation example.
 type OrderService struct{ db *sql.DB }
 type Order struct{ ID int }

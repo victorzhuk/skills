@@ -31,6 +31,11 @@ A larger pool can transfer the queue to the database. Verify downstream capacity
 
 ## Verify
 
+Attribute contention to a workload using its scope, container, or process tree. A shared executable name proves no ownership.
+Limit new work first. For authorized cleanup, confirm the run identity and process start time before stopping owned workers.
+Check that unrelated builds survive and pressure drops. If ownership is unclear, leave the processes running and report the evidence.
+See [[z-testing-strategy]] for test isolation and teardown.
+
 Identify the suspected resource, its limit and evidence of waiting or errors.
 State a competing explanation and the smallest permitted check that distinguishes them.
 After a change, compare the affected operation, queue and error rate under matched load.
