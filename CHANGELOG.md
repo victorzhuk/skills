@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.19.0
+
+### Minor Changes
+
+- Add release qualification and isolated backup recovery skills. Tighten test cleanup, acceptance evidence, deployment checks, and handoffs after interrupted work.
+
+### Patch Changes
+
+- `z-grill-me` and `z-grill-with-docs` now recheck each question against evidence and prior answers, skip settled topics, and highlight the recommended option first.
+
+- Clarify unresolved glossary, hook installation, and merge decisions before acting. Preserve edited Go tests during generation and request fresh BDD results.
+
+  Reject extra PNG data, redirected health checks, and null cache entries. Prevent invalid and duplicate Telegram form submissions.
+
 ## 0.18.0
 
 ### Minor Changes
