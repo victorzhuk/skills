@@ -13,6 +13,8 @@ Change one variable at a time. Repeat the measurement with equivalent inputs.
 
 ## Iteration cycle
 
+Preflight `benchstat`, `fieldalignment`, and a writable temp output path before multi-minute benchmarks; stop and escalate if iterations repeatedly return inconclusive (`~`) or non-improving results (see [[z-go-perf-gate]]).
+
 ```bash
 set -eo pipefail
 timeout 5m go test -run='^$' -bench=BenchmarkFoo -benchmem -count=10 -cpu=2 -timeout 2m -p 2 -parallel 2 ./pkg/... | tee bench-before.txt
@@ -129,14 +131,14 @@ Check for false sharing when independently written fields contend on the target 
 ## GC tuning
 
 ```bash
-# Containers: set to 80-90% of container memory limit
-GOMEMLIMIT=400MiB go run ./cmd/server
+# Containers (long-running server; wrap with timeout when sampling): set to 80-90% of container memory limit
+GOMEMLIMIT=400MiB timeout 60s go run ./cmd/server
 
 # Reduce GC frequency at cost of higher peak memory
 GOGC=200  # default 100; higher = less frequent GC
 
-# Diagnose GC activity
-GODEBUG=gccheckmark=1,gctrace=1 go run ./cmd/server
+# Diagnose GC activity (long-running server)
+timeout 60s env GODEBUG=gccheckmark=1,gctrace=1 go run ./cmd/server
 ```
 
 ## CPU hot-path patterns

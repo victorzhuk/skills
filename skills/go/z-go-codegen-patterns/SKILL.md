@@ -44,9 +44,18 @@ Use `go/parser` and `astutil` for structural edits. Use a decoration-preserving 
 Use textual searches to locate candidates. Inspect the syntax tree when the presence of a declaration decides whether to edit.
 
 ```go
-func HasGoFunction(src []byte, name string) bool {
-    pat := `func\s+(\([^)]*\)\s+)?` + regexp.QuoteMeta(name) + `\s*\(`
-    return regexp.MustCompile(pat).Match(src)
+func HasGoFunction(src []byte, name string) (bool, error) {
+    fset := token.NewFileSet()
+    file, err := parser.ParseFile(fset, "", src, 0)
+    if err != nil {
+        return false, err
+    }
+    for _, decl := range file.Decls {
+        if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == name {
+            return true, nil
+        }
+    }
+    return false, nil
 }
 ```
 

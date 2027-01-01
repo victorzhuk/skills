@@ -10,6 +10,8 @@ description: "Qualify GPUI on Linux. Diagnose input latency, invalid capture, Wa
 Print the invocation and inspect mounts, environment and devices before execution.
 Use a container with its own runtime directory, seat, input and display server.
 Never inherit host display variables, sockets, session bus, seat or input devices.
+Preflight the container runtime, compositor/Xvfb binaries, seat creation, and capture tools before starting.
+On any sandbox/capability block or repeated setup or noise-control failure, clean up owned container/compositor processes and stop as `BLOCKED` or `UNMEASURED` ([[z-verify-before-done]]) rather than retrying blindly, weakening isolation, or diagnosing GPUI.
 Stop if the harness requires the live desktop.
 Bound the process duration and worker count. Use disposable application data.
 

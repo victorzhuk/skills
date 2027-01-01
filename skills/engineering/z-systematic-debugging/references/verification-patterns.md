@@ -14,6 +14,6 @@ For intermittent bugs, choose a bounded repeat count and process deadline. Recor
 
 Separate local proof, staging proof, and production observation. A pending production check is a deployment follow-up, not an impossible prerequisite to deployment. Use authorized synthetic or sanitized data rather than copying production data into development.
 
-Honor the driver's literal emitted commands and verification floor. Do not add a full-suite run, stress loop, deployment, or approval gate from this reference.
+Honor the caller's exact verification commands and verification floor. Do not add a full-suite run, stress loop, deployment, or approval gate from this reference.
 
 Report command, revision, outcome, limits, and unavailable checks. See the parent skill and [[z-verify-before-done]].

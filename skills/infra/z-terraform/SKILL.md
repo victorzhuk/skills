@@ -35,10 +35,12 @@ Investigate a stuck lock before using `force-unlock`. Identify the owner and che
 ## Import an existing resource
 
 Match its real identifier and configuration to the intended state address.
-Use `terraform import` or a supported `import` block. Run a new plan after import.
+Prefer declarative `import` blocks (reviewed in the plan) over CLI `terraform import`. CLI `terraform import` immediately mutates remote state and requires explicit approval before running. Run a new plan after import.
 Explain each difference before applying. An intentional later change needs its own review.
 
 ## Check the plan
+
+Separate offline static checks (`fmt`, `tflint`) from initialized or credentialed commands (`validate`, `plan`). Report missing tools, missing `init`, missing auth, guard/sandbox denials, or held state locks as `BLOCKED` instead of HCL errors, and never retry held locks or auth failures blindly.
 
 ```sh
 terraform fmt -check -recursive

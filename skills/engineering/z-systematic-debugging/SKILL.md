@@ -14,6 +14,7 @@ Start with the exact symptom, expected result, and recent changes. Prefer a fail
 Make the probe narrow and repeatable. Control time, randomness, dependencies, and input where practical. For intermittent failures, record attempts and failure rate rather than promising determinism.
 
 If local reproduction is unavailable, use a bounded observational loop over existing logs, traces, or incident artifacts. State which explanations it can distinguish and what remains uncertain. Request only access or evidence that blocks a useful next probe.
+Distinguish missing production repro from missing session capabilities. If an assigned fix or reproduction lacks edit or shell tools, fail fast as `BLOCKED` naming the observed blocking layer instead of degrading into prose fixes.
 
 ## Investigate
 
@@ -27,13 +28,13 @@ Performance regressions need a baseline and representative workload before instr
 
 ## Fix within the contract
 
-Default to a regression test before the fix, at the agreed seam. Preserve an approved tests-after flow. Under zapply, sealed tests change only through the caller's test-amendment channel.
+Default to a regression test before the fix, at the agreed seam. Preserve an approved tests-after flow. When the caller seals tests, change them only through the caller's test-amendment channel.
 
 Apply the smallest fix at the demonstrated cause. Repeat the original scenario as well as the minimized example.
 
 When two fixes depend on one assumption and both fail the same test, test that assumption first. For state defects, identify every writer, its ownership, and the shared invariant.
 
-After three unsuccessful fixes, reassess the evidence. Investigate architectural assumptions alongside other plausible causes.
+After three unsuccessful fixes, or two identical capability or gate blockers, stop and escalate to the caller with the collected evidence and remaining hypotheses.
 
 Escalate a required scope or contract change to its owner. Loading a diagnostic reference does not create a new approval gate or convert authorized implementation into read-only work.
 

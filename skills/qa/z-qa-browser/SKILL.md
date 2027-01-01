@@ -9,6 +9,7 @@ Use the host's browser tools or the project's installed browser runner. Inspect 
 
 ## Discover
 
+- Check native browser tools, shell/`playwright-cli`/browser binaries, and file-write capability (when writing specs) before reading config or specs. Stop as `BLOCKED` separating host mode, missing browser/CLI, sandbox launch denial, and unreachable target from `FAIL`.
 - Read the app's start/test wrappers, Playwright configuration, existing specs, and approved target.
 - Prefer native browser control when available. Use the installed CLI when the task needs it.
 - Microsoft's CLI package is `@playwright/cli`. Check the installed distribution and version with local help.
@@ -52,7 +53,7 @@ Use the project wrapper. Apply process deadlines, test/hook timeouts, and worker
 
 - Check the target origin, session, and account.
 - Run a written flow before calling it a regression guard.
-- Report assertions, runner result, unavailable checks, and relevant artifacts.
+- Report assertions, runner result, `BLOCKED` checks (with blocking layer), and relevant artifacts.
 - Exercise rejection paths. Assert the expected denial and the absence of protected side effects. Prove that a broken outcome fails the assertion.
 
 ## References

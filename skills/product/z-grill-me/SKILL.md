@@ -16,7 +16,7 @@ Label assumptions explicitly.
 2. Read the relevant implementation. Cite the path and line when it settles a question or contradicts the brief.
 3. Read existing glossary entries, decisions, PRDs, and specs. Use the established vocabulary and decisions.
 4. Identify stale or conflicting records. Cite the evidence for each conflict.
-5. Check version-sensitive capabilities in current primary documentation before presenting them as options.
+5. Check version-sensitive capabilities in current primary documentation before presenting them as options. For operational or unblock questions, verify the live blocking layer (session mode, active tools, guard/sandbox, actual config) first.
 
 For a prompt-only request, return the verified brief here.
 
@@ -24,10 +24,10 @@ For a prompt-only request, return the verified brief here.
 
 Before every question, including follow-ups, repeat these steps.
 
-1. Check the premise against the brief, relevant evidence, and previous answers. On resume, recheck changed prerequisites. Surface any conflict.
+1. Check the premise against the brief, relevant evidence, and previous answers. On resume, recheck live session/capability prerequisites alongside changed targets. Surface any conflict.
 2. Drop settled or immaterial questions. Preserve required approvals. Stop when no decisions or approvals remain.
 3. Pick one unresolved decision, starting with prerequisites. State what depends on it. Rebuild dependent choices after the answer.
-4. Discard options that violate known constraints. Compare the remaining options against the user's goal.
+4. Discard options that violate known constraints or cannot clear the verified blocker under current host mode and capabilities. Compare the remaining options against the user's goal.
 
 Ask one question per turn. If the evidence cannot distinguish the options, ask for the deciding constraint first.
 Otherwise, put the best option first and explain why it fits. Give each option's main trade-off.
@@ -35,7 +35,7 @@ Use a structured choice when available. Mark the first option `(Recommended)` un
 A checked control alone is insufficient. Preserve fixed option values and order. If labels are fixed, name the recommendation in the question.
 In prose, bold the option and its label together, for example **Keep drafts private (Recommended)**.
 If only the user knows a missing fact, ask for it directly. Never invent an answer to recommend.
-Wait for the user's decision. A recommendation or preselection never grants approval. Never preselect a destructive action.
+Wait for the user's decision. A recommendation or preselection never grants approval, and a user reply records intent or approval only — it never grants missing runtime tools or switches host mode; re-verify live state before executing or dispatching. Never preselect a destructive action.
 
 ## Close
 

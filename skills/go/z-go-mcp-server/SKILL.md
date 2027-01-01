@@ -96,7 +96,7 @@ MCP splits failures into two channels — pick the right one:
 | Channel | When | Go SDK behavior |
 |---|---|---|
 | Protocol error (JSON-RPC `error`) | Unknown tool, malformed request, server fault — not something the model can fix by retrying | Only the raw `Server.AddTool(ToolHandler)` path sends this when it returns `error` |
-| Tool execution error (`isError: true` in the result) | Bad input, upstream API failure, business-rule violation — the model can retry with different arguments | `mcp.AddTool`'s generic handler packs a returned Go `error` here automatically |
+| Tool execution error (`isError: true` in the result) | Bad input, upstream API failure, or business-rule violation (retryable with different arguments). Permission, read-only, and missing-capability denials are non-retryable and must state that retrying with different arguments will not succeed. | `mcp.AddTool`'s generic handler packs a returned Go `error` here automatically |
 
 Use `mcp.AddTool` for ordinary tool errors. Return a safe error code and a recovery action. Keep raw upstream errors, tokens, and user instructions out of error messages.
 

@@ -7,6 +7,7 @@ description: "Operate Dokploy applications and Compose stacks through the instal
 
 ## Discover the target
 
+0. Verify shell access, `dokploy` binary, and auth before reading wrappers; stop as `BLOCKED` naming the cause class (host mode, guard denial, missing CLI/auth, or server error).
 1. Read the deployment wrapper and the project's configuration.
 2. Run `dokploy --version` and `dokploy --help`. Read the relevant group's help and the exact command's help.
 3. Identify the server version separately. Check its compatibility with the selected command.
@@ -18,11 +19,13 @@ Consult the [Dokploy CLI documentation](https://docs.dokploy.com/docs/cli) when 
 
 ## Change a service
 
+Require explicit caller authorization before every mutating call below (updates, source/image/domain changes, and deployments).
+
 - Submit an update only if its target ID matches the nonempty ID read back for the requested resource. Stop on mismatch without sending the request.
 - Inspect required fields and response structure. Stop on an empty ID, failed command, or unexpected result.
 - Record the current source, image, and configuration for rollback.
 - Configure the intended build source or immutable image. Match the domain to the application's listening port.
-- Submit the authorized deployment. Poll the documented status until completion or the applicable deadline.
+- Submit the authorized deployment. Poll the documented status until completion or the applicable deadline. Stop polling on repeated CLI, auth, or network errors; treat a poll timeout as `UNKNOWN`/unverified and re-inspect state without auto-resubmitting.
 
 ## Check the deployment
 

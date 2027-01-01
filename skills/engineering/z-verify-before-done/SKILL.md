@@ -16,6 +16,7 @@ description: "Verify whether a fix, build, test, or requirement is complete. Che
 | Regression test works | The test fails against the defect and passes with the fix. |
 | Delegated work is complete | The reviewed diff and verification evidence satisfy the assigned scope. |
 | Requirements are complete | Each requirement maps to an observed result. |
+| Blocker claimed | Observed evidence identifies the actual blocking layer (missing tool, active host/plan mode, sandbox/guard denial, or checked config), not a guess. |
 
 ## Verify the result
 
@@ -29,6 +30,7 @@ Keep local, staging, and production evidence separate. Substituting a mock, anot
 4. Report the evidence beside the claim. If a prerequisite is missing, identify the unverified outcome.
 
 Report PASS only for a complete match. Use FAIL for a violated assertion, BLOCKED for an unmet prerequisite, and NOT RUN for unexecuted checks.
+User replies or prose never prove a tool, mode, or prerequisite is active; re-verify live state before resuming. Missing command execution reports `BLOCKED` or `NOT RUN`, never static-reading `PASS`.
 Keep skip reasons, missing results, and flaky attempts visible. None establish acceptance.
 Reuse evidence when it covers the same revision, artifact, inputs, environment, and scope.
 After a relevant change, repeat the affected command. A compatible cache hit can supply evidence under the project's cache policy.

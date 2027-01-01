@@ -65,7 +65,7 @@ Example package response:
 
 ## Reference CLI (pkgsite-cli)
 
-If the CLI is already installed, check its version and help first. The commands below illustrate the pinned client.
+If the CLI is already installed, check its version and help first. In read-only or unapproved sessions, skip `go install` and use the HTTP endpoints above directly; report `BLOCKED` immediately if outbound access to `pkg.go.dev` is denied. The commands below illustrate the pinned client.
 
 ```bash
 go install golang.org/x/pkgsite/cmd/internal/pkgsite-cli@v0.6.0

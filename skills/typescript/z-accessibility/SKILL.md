@@ -28,6 +28,8 @@ Use the [interface examples](references/interface-examples.md) for HTML, CSS, an
 
 ## Check the complete flow
 
+Preflight installed headless audit tools and target reachability first. Report missing tools and unexecutable screen-reader or OS high-contrast checks as `BLOCKED` or `NOT RUN` (manual verification required).
+
 1. Run the existing automated audit on each relevant state.
 2. Complete each flow by keyboard and with a screen reader. Test zoom, reflow, contrast, and failure recovery.
 3. Record the page, state, criterion, user impact, and steps for each failure. Retest the corrected flow.

@@ -15,16 +15,16 @@ uv init                    # new project, writes pyproject.toml
 uv add fastapi             # add a runtime dep
 uv add --dev pytest ruff mypy
 uv sync                    # update the lock when needed, then synchronize the environment
-timeout 10m uv run pytest  # run the default serial suite in the project environment
+timeout 10m uv run --locked pytest  # run the default serial suite without relocking
 uv python pin 3.12         # pin the interpreter
 ```
 
-Commit the project's `uv.lock`. Use `uv sync --locked` when setup must respect that lockfile.
+Commit the project's `uv.lock`. Use `uv sync --locked` when setup must respect that lockfile. For already-synced, read-only, or offline environments, pass `--no-sync` or `--frozen` and report missing `.venv` or offline lock/sync failures as `BLOCKED`.
 Use Ruff according to the project's lint and format policies. These commands edit the working tree.
 
 ```bash
-uv run ruff check --fix
-uv run ruff format
+uv run --locked ruff check --fix
+uv run --locked ruff format
 ```
 
 ```toml
@@ -93,9 +93,10 @@ Use the existing runner, fixtures, and parameterized cases. Set an overall deadl
 A pytest per-test timeout requires the installed plugin. See [[z-testing-strategy]].
 
 ```bash
-uv run ruff check
-uv run mypy .
-timeout 10m uv run pytest --timeout=60   # requires pytest-timeout; cap workers if xdist is enabled
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked mypy .
+timeout 10m uv run --locked pytest --timeout=60   # requires pytest-timeout; cap workers if xdist is enabled
 ```
 
 Read the applicable [FastAPI](references/fastapi.md), [Django](references/django.md), [Flask](references/flask.md), or [data](references/data.md) reference.

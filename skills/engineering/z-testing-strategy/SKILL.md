@@ -64,6 +64,7 @@ For an exact dispatched command, apply the caller's prescribed lifecycle. Report
 
 ## Recover and report
 
+Verify required execution, edit, and target capabilities before starting tests. When a failure comes from missing tools, read-only session mode, sandbox or permissions, or an absent target runtime rather than a code defect, stop immediately as `BLOCKED` with observed blocking-layer evidence and zero retries.
 Set recovery limits before running tests. Investigate failures and apply fixes within the agreed scope.
 Escalate an exhausted limit or a necessary change in scope, authority, or contract.
 Preserve assertions and record every retry. A retry pass remains flaky.

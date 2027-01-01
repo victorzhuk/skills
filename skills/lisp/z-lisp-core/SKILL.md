@@ -25,7 +25,7 @@ For a custom dialect, select full continuations only when required.
 
 ## Check the interpreter
 
-1. Exercise the reader, evaluator, and printer through the REPL. Check each special form against its expected result.
+1. Exercise the reader, evaluator, and printer through a non-interactive batch harness, piped REPL input, or embedded API tests. Check each special form against its expected result.
 2. Run long direct and mutual tail-call sequences. Measure the maximum host stack depth.
 3. Trigger collection while a host callback retains a Lisp closure. Call the closure after collection.
-4. Exercise allocation limits, infinite loops, and blocked host calls. Check the host's recovery path.
+4. Exercise allocation limits, infinite loops, and blocked host calls under an outer process deadline and memory cap per [[z-testing-strategy]]. Check the host's recovery path.

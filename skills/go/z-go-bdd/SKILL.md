@@ -11,12 +11,13 @@ Choose the framework that the project uses. A readable behavior contract can als
 
 ## Workflow
 
-1. Identify the observable contract or the reason an internal change preserves behavior.
-2. Inspect existing Go tests, Ginkgo imports, feature files, build tags, and runner targets.
-3. Map each agreed scenario to the existing harness. Resolve ambiguous acceptance criteria before changing behavior.
-4. Use Ginkgo specs or godog steps as adapters. Keep business rules in the application.
-5. Run the affected scenario and the required suite. Follow the project's deadlines and worker limits.
-6. Match fresh reports to this run and the requested scenarios. An old passing report cannot cover an empty selection.
+1. Preflight write/shell access and any required container/service runtime before editing step adapters; report `BLOCKED` if absent.
+2. Identify the observable contract or the reason an internal change preserves behavior.
+3. Inspect existing Go tests, Ginkgo imports, feature files, build tags, and runner targets.
+4. Map each agreed scenario to the existing harness. Resolve ambiguous acceptance criteria before changing behavior.
+5. Use Ginkgo specs or godog steps as adapters. Keep business rules in the application.
+6. Run the affected scenario and the required suite. Follow the project's deadlines and worker limits.
+7. Match fresh reports to this run and the requested scenarios. An old passing report cannot cover an empty selection.
 
 ## Pattern A — ginkgo/gomega
 
@@ -89,6 +90,7 @@ Behavior changed:
 Validated:
 - `<command>`
 - report: `<path>`
+- status: `PASS` | `FAIL` | `BLOCKED` | `NOT RUN` (name the exact blocker when unavailable)
 ```
 
 If you add no behavior test, state why.

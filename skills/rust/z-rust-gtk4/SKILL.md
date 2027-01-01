@@ -191,4 +191,6 @@ use relm4::gtk;
 use relm4::adw;
 ```
 
+Preflight GTK4/libadwaita headers, the target runtime, and an isolated display plus session bus/tray host before running launch checks; report `BLOCKED` if absent. Run GUI and tray checks only inside an isolated desktop per [[z-rust-gpui-linux]] (never inherit the host display or session bus), and bound Cargo builds and tests per [[z-testing-strategy]].
+
 Build against the oldest supported runtime. Open the preferences dialog and exercise the success, empty, and failure states. Test tray actions on each supported desktop.

@@ -8,7 +8,7 @@ description: "Triage failed or flaky tests and summarize existing QA reports. Us
 ## Collect the run
 
 For a report-only request, summarize the supplied evidence without rerunning tests. Mark unconfirmed causes as hypotheses and identify missing results.
-Use the following steps for active investigation within the requested scope.
+Use the following steps for active investigation within the requested scope. Verify shell execution before active runs; if absent, stop as `BLOCKED` or stay explicitly report-only.
 
 Read the runner configuration, task scope, and existing results. Start with the failing test or requested phase.
 Reuse a matching run. Expand scope only when the task or evidence requires it.
@@ -31,6 +31,7 @@ Apply [[z-testing-strategy]] for run limits. Capture the runner's exit status be
 | PANIC | A crash, panic, or invalid memory access occurred. | Inspect the stack and triggering state. |
 | TIMEOUT | The run reached a deadline or stopped making progress. | Inspect locks, cancellation, and dependency health. |
 | DEPENDENCY | Connection, startup, or protocol failure. | Inspect fixture setup, client configuration, and protocol error codes. |
+| ENVIRONMENT / BLOCKED | Host/session mode, guard/sandbox denial, missing CLI/auth, or permission block. | Record the blocking layer and stop immediately; do not retry or blame app/fixture config. |
 | FLAKY | Outcomes differ under equivalent conditions. | Compare ordering, timing, isolation, and environment. |
 | UNKNOWN | Evidence supports multiple causes. | Name the probe that distinguishes them. |
 
@@ -41,7 +42,7 @@ Interpret SQLSTATE and protocol codes against the dependency's version.
 ## Handle retries and report
 
 Preserve the retry policy and every attempt. Playwright reports a first-attempt pass, a retry pass, or failure after all retries.
-Classify a retry pass as flaky. Use bounded targeted repeats when the runner lacks retries.
+Classify a retry pass as flaky. Use bounded targeted repeats when the runner lacks retries. Halt repeats immediately on non-transient capability or guard errors.
 Require the project's owner, issue, expiry, and release-risk decision before quarantine.
 
 Report the revision, command, scope, limits, duration, exit status, and counts by outcome.

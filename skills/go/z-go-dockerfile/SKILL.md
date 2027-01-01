@@ -165,6 +165,7 @@ Prefer the binary's health subcommand for shell-free images. Use `wget` only whe
 
 ## Runtime checks
 
+Preflight `docker info` and BuildKit support first; report runtime checks as `BLOCKED` if daemon access is unavailable rather than editing the Dockerfile.
 Inspect the final image's UID, assets, and libraries. Keep a debug artifact when the production build strips symbols.
 
 ```sh

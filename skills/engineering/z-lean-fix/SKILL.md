@@ -7,6 +7,8 @@ description: "Fix a defect or review finding at its known cause. Preserve unrela
 
 ## Locate the cause
 
+Unless the caller explicitly asked for patch prose only, verify edit and verification tools exist before starting; otherwise stop immediately as `BLOCKED` naming the missing capability.
+
 1. Identify the requested findings and severities. List any excluded severities in the result.
 2. Trace affected callers to the first site that violates the contract. Several callers can share the same defect.
 3. Choose evidence for the affected artifact. Parse a broken example directly. Build when relevant or required. Separate pre-existing failures.
@@ -35,5 +37,6 @@ Select a range query when it serves existing data without a migration. Use a con
 ## Verify and report
 
 Exercise the original failure against the change. Run the approved project commands within their limits. Use [[z-testing-strategy]] for additional tests and [[z-verify-before-done]] for evidence.
+If the fix fails verification or hits a capability blocker, stop patching and switch to [[z-systematic-debugging]] or escalate to the caller.
 
 For each finding, report the change and its command result. Identify assumptions, remaining limits, and excluded severities. Name any selected TTL, limit, fallback, or feature trade-off so the user can review it. Commit only when the user asks.

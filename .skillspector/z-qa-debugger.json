@@ -5,8 +5,8 @@
       "id": "static_parse_limit",
       "severity": "LIMIT",
       "path": "SKILL.md",
-      "fingerprint": "f90c2570ef048dda5f1c60f5efd5dc3fd1fa295d9af1a373ddf4a66021a62dde",
-      "reason": "Reviewed the timeout classification and the bounded test examples. The separately scanned adapter runs only the test command supplied by the caller."
+      "fingerprint": "1f8674352525b73742a53eafbc81ea82ab59aa7b95a400537d21abb2a5f3793e",
+      "reason": "Reviewed the timeout and blocked-environment classification and the bounded test examples. The separately scanned adapter runs only the test command supplied by the caller."
     }
   ]
 }

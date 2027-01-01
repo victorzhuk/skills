@@ -9,6 +9,7 @@ Generate skipped scaffolding only when requested. Executable regression tests an
 
 ## Discover the dialect
 
+Verify file-write tools (and shell access when compile or collection checks are in scope) before inspecting the repository. If unavailable or guard-denied, stop immediately as `BLOCKED` naming the missing capability.
 Inspect the runner, manifest, configuration, and relevant tests. Match their imports, assertions, fixtures, naming, and module conventions.
 
 Identify the declared framework before choosing a skip or todo mechanism.

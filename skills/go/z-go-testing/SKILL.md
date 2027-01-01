@@ -188,4 +188,4 @@ timeout 5m go test -parallel 4 -p 2 -timeout 5m -race ./...
 For a required selection, inspect verbose or JSON results for the named test and its outcome.
 An empty match can exit successfully. Check build tags and short-mode exclusions before claiming integration coverage.
 
-When the caller supplies a verification command, run it as specified. Retain its package scope and race settings.
+When the caller supplies a verification command, run it as specified. Retain its package scope and race settings. If `-race` (CGO/C compiler), build tags, or sandbox restrictions block execution, report `BLOCKED` with the exact toolchain error instead of editing code or dropping required flags.

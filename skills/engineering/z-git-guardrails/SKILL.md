@@ -32,10 +32,11 @@ Worktree-based flows delete branches and worktrees as routine cleanup, so the ho
 
 ## Steps
 
+0. **Verify prerequisites.** Confirm file-write and shell capabilities, `python3`, `git`, and the target Claude Code settings path exist before asking scope or copying files; stop as `BLOCKED` if missing.
 1. **Resolve scope.** Honor the requested project or user installation. Check existing settings and prior decisions.
    If scope remains open, follow [[z-grill-me]] before writing. Highlight the best supported scope and explain its reach.
    Project settings cover one repository. User settings affect other projects too. Wait for the user's choice.
-2. **Copy both scripts** to the chosen `hooks/` directory and make the `.sh` entry point executable. Check that Python 3 and Git are available.
+2. **Copy both scripts** to the chosen `hooks/` directory and make the `.sh` entry point executable.
 3. **Wire the hook** into the chosen settings file — merge into any existing `hooks.PreToolUse` array, don't overwrite:
 
    ```json

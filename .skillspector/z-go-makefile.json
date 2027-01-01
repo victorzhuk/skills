@@ -5,21 +5,21 @@
       "id": "static_parse_limit",
       "severity": "LIMIT",
       "path": "SKILL.md",
-      "fingerprint": "b6be5eb945c3fb7bb9d3dc1fe2868cd3ad88ac2fed629615e240ee9331930a18",
+      "fingerprint": "a7f8fb4b6081e69d113c8ee6066ad8c9a3c4d6e5fbf6c0cd005e384db659a6cb",
       "reason": "Reviewed Make substitutions in version and build flags. Commands read local Git metadata and the date. The dotenv example explicitly requires trusted Make syntax."
     },
     {
       "id": "PE3",
       "severity": "HIGH",
       "path": "SKILL.md",
-      "fingerprint": "75a4dc64d92eb2c404057e0b418615bbfb6a579e73e46734bb41d93d973b50f6",
+      "fingerprint": "e2bfdc0c447495d7ef15629ce81972db2ed2263a0f959a87d6eb1f48157cb5f2",
       "reason": "Make reads an optional local environment file only under the documented trust condition. The example contains no credentials."
     },
     {
       "id": "PE3",
       "severity": "HIGH",
       "path": "SKILL.md",
-      "fingerprint": "d2f2fdfce5000bae744fd5ad8365bb83bd6d865e8c3a80bdc853ccfabde704bc",
+      "fingerprint": "0c1b5b29ee5483f2697af6cd75ab808cd0c28ff72041f00bc2fd5f4ea0e9ad4a",
       "reason": "The .gitignore example excludes a local environment file from version control."
     }
   ]

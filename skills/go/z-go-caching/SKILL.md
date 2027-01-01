@@ -227,8 +227,8 @@ Namespace keys by service, entity, and identity. Include a version when the stor
 ```sh
 redis-cli --bigkeys                 # oversized single-key values
 redis-cli --hotkeys                 # requires an LFU maxmemory-policy
-rg -n '\.Set\(ctx' --type go        # every cache Set carries an expiration argument
-rg -n '\.Del\(ctx' --type go        # every write path that updates cached data also invalidates it
+rg -n '\.Set\(' --type go           # cache package: verify every Set carries an expiration argument (rueidis: \.B\(\)\.Set\()
+rg -n '\.Del\(' --type go           # cache package: verify every write path invalidates cached data (rueidis: \.B\(\)\.Del\()
 ```
 
 Admit the first valid request. Exhaust the bucket before testing rejection. Check positive expiry after both outcomes. Test refill, invalid parameters, and a backward clock step.

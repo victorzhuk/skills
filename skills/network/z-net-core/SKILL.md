@@ -7,6 +7,7 @@ description: "Diagnose network routes, DNS, tunnel addressing, or path MTU. Use 
 
 ## Trace the connection
 
+0. Verify shell access, required network tools, privileges (`CAP_NET_RAW`/root for `ss -p`, `mtr`, `ping`, capture), and that commands run from the affected host or network namespace. If sandboxed or unprivileged, stop as `BLOCKED` and request host-side output rather than misdiagnosing sandbox/privilege errors as firewall, DNS, or MTU failures.
 1. Record the source, destination, port, protocol, and symptom. Check the service listener with `ss -tulnp` on Linux.
 2. Inspect the route with `ip route get <address>` on Linux or `route print` on Windows. Check source-based rules when applicable.
 3. Check DNS through the application's resolver. Compare the result with `dig <host> @<resolver>`.

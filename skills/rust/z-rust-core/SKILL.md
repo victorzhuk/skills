@@ -37,4 +37,4 @@ Use the established lint policy. A warning-level lint alone does not fail the co
 Bound build jobs, test workers, and total time. For example, use `timeout 5m cargo test -j 2 -- --test-threads=4`.
 Exercise error, cancellation, and ownership boundaries. Put unit tests in `#[cfg(test)]` modules and integration tests in `tests/`.
 Use property tests or mocks only for identified risks. Measure build and test time separately before changing crate layout.
-See [[z-testing-strategy]], [[z-rust-gtk4]], and [[z-rust-web]].
+See [[z-testing-strategy]], [[z-rust-gpui]], [[z-rust-gtk4]], and [[z-rust-web]].

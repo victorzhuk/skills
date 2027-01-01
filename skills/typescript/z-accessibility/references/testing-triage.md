@@ -5,10 +5,10 @@
 Use installed project tools or wrappers first. These examples assume the executables already exist; do not install globally just to run an audit.
 
 ```bash
-# Lighthouse accessibility audit
-timeout 2m lighthouse https://example.com --only-categories=accessibility
+# Lighthouse accessibility audit (headless)
+timeout 2m lighthouse https://example.com --only-categories=accessibility --chrome-flags="--headless=new"
 
-# axe-core
+# axe-core (verify headless driver/mode before running, or prefer [[z-qa-browser]])
 timeout 2m axe https://example.com
 ```
 
@@ -49,5 +49,5 @@ Use [[z-accessibility]] for conformance criteria and exceptions. Retest the comp
 - [WCAG 2.2 Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 - [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
 - [Deque axe Rules](https://dequeuniversity.com/rules/axe/)
-- The `z-qa-browser` skill for automated accessibility and visual checks
+- [[z-qa-browser]] for automated accessibility and visual checks
 - [Web Vitals](https://web.dev/articles/vitals) for page-experience performance

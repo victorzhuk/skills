@@ -5,6 +5,9 @@ description: "Deploy and recover services on a VPS with Compose, systemd, a TLS 
 
 # Deploy a service to a VPS
 
+Use [[z-dokploy-cli]] first when an existing Dokploy service owns deployment.
+Before live host changes or checks, verify shell, SSH, sudo, second-host probe, and scratch-restore host access; report `BLOCKED` with operator handoff commands when an external or scratch host is unavailable.
+
 ## Run the service
 
 ```yaml
@@ -85,15 +88,13 @@ Select one proxy for each listening address and port. Check DNS, certificate iss
 
 - Store offsite backups of required volumes and databases. Use a database dump or a supported consistent backup.
 - Restore an isolated copy periodically. Exercise the application against the restored data.
-- Check a separate non-root sudo login before disabling root access.
+- Before disabling root/password login or enabling firewall rules, obtain explicit approval, back up the active `sshd`/firewall config, and verify a separate non-root sudo key login. If the separate login test fails, roll back immediately and stop.
 - Keep the existing SSH session open. Check `sshd -t` and effective settings with `sshd -T`. Include connection parameters when `Match` rules apply.
 - For key-only access, require `AuthenticationMethods publickey` and enable `PubkeyAuthentication`. Disable password authentication.
 - After reload, test a separate key login and the rejected password-only and keyboard-interactive methods.
 - Permit the actual SSH port before enabling the firewall. Allow only intended public service ports.
 - Check Docker exposure from another host. Published ports can follow forwarding rules outside ordinary UFW input rules.
 - Apply the project's security update policy. Use fail2ban when its additional controls address an identified need.
-
-Use [[z-dokploy-cli]] when an existing Dokploy service owns deployment.
 
 ## Check the service
 

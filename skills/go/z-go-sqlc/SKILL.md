@@ -16,6 +16,8 @@ Keep query-specific code at the database boundary.
 
 ## Workflow
 
+Preflight pinned `sqlc` availability and write access before editing queries so SQL and generated Go stay in sync; stop as `BLOCKED` if missing.
+
 1. **`schema.sql`** — the DDL sqlc type-checks against (or point at your migrations).
 2. **`query.sql`** — queries annotated with a name and return kind:
    - `:one` returns a single row, `:many` returns a slice, `:exec` returns no rows
@@ -74,10 +76,11 @@ Use the same schema source for the generator and database deployment.
 
 ## Verification
 
-Regenerate with the project's pinned binary. Check the generated diff for the affected query.
+For read-only verification, run `sqlc diff`, `sqlc vet`, and `go build ./...`. Reserve `sqlc generate` with the project's pinned binary for authorized edits. Check the generated diff for the affected query.
 Build the calling package. Exercise representative values, absent rows, and applicable SQL constraints against the supported database.
 
 ## Related
 
 - [[z-go-database]] covers the database drivers that sqlc targets.
-- [[z-go-codegen-patterns]] covers generator pins and reproducible output.
+- [[z-go-makefile]] and [[z-go-ogen]] cover generator pins (`go tool`).
+- [[z-go-codegen-patterns]] covers deterministic, reproducible output.

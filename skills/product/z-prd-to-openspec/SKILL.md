@@ -7,6 +7,7 @@ description: "Split a PRD into independently verifiable OpenSpec changes. Map st
 
 ## Establish the project convention
 
+Verify file-write and OpenSpec CLI shell capabilities before authoring; if unavailable, stop as `BLOCKED` unless the user agrees to a chat-only slice breakdown without writing files.
 Read the PRD, authoritative glossary, and existing changes. Inspect the installed CLI's help and project wrapper.
 If the project has no OpenSpec configuration, establish the intended location and setup authority before writing files.
 
@@ -30,5 +31,5 @@ Put capability deltas under `specs/`. Link each delta to its authoritative accep
 Include code or file paths only when they record an established design decision.
 
 Check that each story maps to a slice and each dependency names an existing change.
-Run the project's OpenSpec validator on each change. Report change IDs and unresolved validation errors.
-Start implementation through the project's apply workflow when the user authorizes it.
+Run the project's OpenSpec validator on each change; report `BLOCKED` or `NOT RUN` if the CLI or shell is unavailable. Report change IDs and unresolved validation errors.
+Start implementation through the project's apply workflow only after validation passes (or the user explicitly waives named errors), the user authorizes it, and live write/execution capabilities are verified.

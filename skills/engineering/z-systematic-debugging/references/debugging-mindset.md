@@ -10,6 +10,6 @@ Use these checks when progress stalls.
 | Availability | Reusing the last incident's explanation | Check whether its distinguishing evidence exists |
 | Sunk cost | Repeating probes that cannot change the conclusion | Record what is known and choose a different discriminator |
 
-Reassess after repeated failed fixes or a probe that produces no new information. Preserve the working tree and evidence. Do not close user terminals, discard work, or reset the session.
+Stop and escalate after repeated failed fixes (three) or repeated identical capability blockers (two), or when a probe produces no new information. Preserve the working tree and evidence. Do not close user terminals, discard work, or reset the session.
 
 Report observations and concise rationale. Internal reasoning need not be printed as an audit trail.

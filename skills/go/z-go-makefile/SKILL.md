@@ -31,7 +31,8 @@ build:
 
 ```make
 .PHONY: help
-help: ## help: show targets
+## help: show targets
+help:
 	@grep -hE '^## ' $(MAKEFILE_LIST) | sed 's/^## /  /' | column -t -s ':'
 ```
 
@@ -49,11 +50,11 @@ BUILD_DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS   := -ldflags "-w -s -X main.Version=$(VERSION) -X main.CommitHash=$(GIT_COMMIT) -X main.BuildDate=$(BUILD_DATE)"
 GO_BUILD  := CGO_ENABLED=0 go build $(LDFLAGS) -trimpath
 
-build: ## build: compile the main binary
+build: ## compile the main binary
 	@mkdir -p $(BUILD_DIR)
 	$(GO_BUILD) -o $(BUILD_DIR)/app ./cmd/app
 
-build-cli: ## build-cli: compile the admin CLI
+build-cli: ## compile the admin CLI
 	@mkdir -p $(BUILD_DIR)
 	$(GO_BUILD) -o $(BUILD_DIR)/cli ./cmd/cli
 ```
@@ -88,7 +89,7 @@ depend on the asset build, and offer a stub for asset-free local compiles:
 build: assets
 	@mkdir -p $(BUILD_DIR)
 	$(GO_BUILD) -o $(BUILD_DIR)/app ./cmd/app
-assets-stub:                  ## assets-stub: minimal placeholder for Go-only builds
+assets-stub:                  ## minimal placeholder for Go-only builds
 	@mkdir -p web/dist && echo '<!doctype html>' > web/dist/index.html
 ```
 
@@ -98,7 +99,7 @@ Pin generators in the `go.mod` `tool` block and invoke `go tool <x>` — version
 reproducible, no `@latest` drift, no global installs:
 
 ```make
-generate: ## generate: regenerate code from schemas
+generate: ## regenerate code from schemas
 	go tool ogen --target internal/gen --clean api/v1/openapi.yaml
 ```
 
@@ -108,20 +109,20 @@ Pin generators such as ogen and sqlc. Use the project’s existing reproducible 
 
 ```make
 GOTESTFLAGS ?=
-test:            ## test: all tests
+test:            ## all tests
 	timeout 5m go test $(GOTESTFLAGS) -timeout 2m -p 2 -parallel 4 ./...
-test-unit:       ## test-unit: fast tests, no external deps
+test-unit:       ## fast tests, no external deps
 	timeout 5m go test -timeout 2m -p 2 -parallel 4 -short ./...
-test-integration: ## test-integration: needs docker
+test-integration: ## needs docker
 	timeout 15m go test -timeout 10m -p 2 -parallel 4 -count=1 -run Integration ./...
-lint:            ## lint: full lint
+lint:            ## full lint
 	golangci-lint run
-lint-new:        ## lint-new: only changed code
+lint-new:        ## only changed code
 	@test -n "$(BASE_REF)" || { echo "BASE_REF is required" >&2; exit 1; }
 	golangci-lint run --new-from-rev=$(BASE_REF) ./...
-fmt:             ## fmt: format
+fmt:             ## format
 	go fmt ./... && golangci-lint fmt
-vet:             ## vet: go vet
+vet:             ## go vet
 	go vet ./...
 ```
 
@@ -161,7 +162,7 @@ Ignore `.air.toml` only for a local configuration. Keep a shared configuration u
 ## dev target
 
 ```make
-dev: ## dev: watch-reload via air
+dev: ## watch-reload via air
 	go tool air
 ```
 

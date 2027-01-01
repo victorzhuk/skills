@@ -100,6 +100,18 @@ class Screenshots(unittest.TestCase):
         self.assertEqual(self.compare().returncode, 2)
         self.assertFalse(self.diff.exists())
 
+    def test_wait_fails_fast_on_unauthorized(self):
+        adb = self.root / "adb"
+        adb.write_text(
+            '#!/bin/sh\n'
+            'echo "error: device unauthorized." >&2\n'
+            'exit 1\n'
+        )
+        adb.chmod(0o700)
+        result = self.invoke("android_device.py", "--serial", "fixture", "wait", "--seconds", "30")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b"unauthorized", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,6 +9,8 @@ Edit the OpenAPI contract first. Regenerate the transport with the project's pin
 
 ## Spec-driven flow
 
+Preflight pinned `ogen` (`go tool` or wrapper) and write access before editing the specification; report `BLOCKED` if missing so spec and `gen/` stay in sync.
+
 1. Locate and edit the project's input specification.
 2. Regenerate the transport package.
 3. Implement the affected handler methods.
@@ -154,8 +156,10 @@ See [[z-go-clean-arch-di]] for how the handler's use-case dependencies get wired
 
 ## Verification
 
+For read-only checks, skip regeneration and verify compilation and drift (`go build ./...`, `go vet ./...`, and `git diff --exit-code` against expected output). For authorized regeneration:
+
 ```sh
-go generate ./...   # or your make/task target
+go generate ./...   # mutating; or your make/task target
 go build ./...
 go vet ./...
 ```

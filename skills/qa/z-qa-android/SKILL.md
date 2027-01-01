@@ -9,8 +9,9 @@ Run the app on an approved Android emulator or physical test device. Verify user
 
 ## Select the target
 
+- Verify shell access, `adb`, `emulator`, and Python 3.10+ with Pillow (for capture/comparison) before reading wrappers; stop as `BLOCKED` if missing.
 - Read the app's build and test wrappers. Discover the APK or split APK set, package, launch component, and fixture setup.
-- Run `adb devices -l`. Select one approved serial in state `device`. Treat absent, offline, and unauthorized targets as unavailable.
+- Run `adb devices -l`. Select one approved serial in state `device`. Stop as `BLOCKED` if no approved target is in state `device`; treat absent, offline, and unauthorized targets as unavailable.
 - Pass `adb -s "$SERIAL"` to every device command. Set the project's device selector for higher-level runners too.
 - Use a physical test device for hardware-dependent behavior. Use a dedicated emulator profile for repeatable CI and screenshot baselines.
 
@@ -25,13 +26,13 @@ Run the app on an approved Android emulator or physical test device. Verify user
    ```
 
    Capture emulator stderr and stdout. Verify any GPU override with the installed emulator help and reuse the same renderer for baselines.
-4. In the test process, set `SERIAL="emulator-$PORT"`. Run the bundled readiness command from the skill directory:
+4. In the test process, set `SERIAL="emulator-$PORT"`. Confirm the owned emulator process is still running, then run the bundled readiness command from the skill directory:
 
    ```sh
    python3 scripts/android_device.py --serial "$SERIAL" wait --seconds 120
    ```
 
-5. Verify the owned emulator process still runs. Run `adb -s "$SERIAL" emu avd name` and compare the name with the selected AVD. Before launch, verify package-manager readiness and access past the lock screen.
+5. Confirm the owned emulator process still runs. Run `adb -s "$SERIAL" emu avd name` and compare the name with the selected AVD. Before launch, verify package-manager readiness and access past the lock screen.
 6. Stop the owned foreground process or let the supervisor stop it on success, failure, or interruption. Verify process exit and device removal. Use a disposable AVD or the project's fixture reset for clean state. `-no-snapshot` disables snapshot load and save but preserves writable device data.
 
 ### Diagnose Linux KVM
@@ -44,9 +45,9 @@ id
 emulator -accel-check
 ```
 
-If the restricted session cannot see `/dev/kvm`, run the same commands in an authorized host session. CPU flags and loaded modules alone do not prove device access.
+If the restricted session cannot see `/dev/kvm`, stop as `BLOCKED` and hand off those exact checks to the user/operator for an authorized host session. CPU flags and loaded modules alone do not prove device access.
 
-- If KVM works on the host, run the emulator in the authorized host session. Run ADB where it can reach the same ADB server.
+- If KVM works on the host, the user/operator runs the emulator and ADB checks in the authorized host session where ADB reaches the same server.
 - If the host sees the device but cannot use it, inspect device permissions and the launch user's effective groups.
 - If the host also lacks the device, verify virtualization support and KVM module state. On a VM, verify nested virtualization when required.
 

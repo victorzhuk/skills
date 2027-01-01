@@ -5,8 +5,8 @@
       "id": "static_parse_limit",
       "severity": "LIMIT",
       "path": "SKILL.md",
-      "fingerprint": "5309e6a702fcf456aaeb5138b06c6f1a75a7ecb5c473b2e621173b3f36ea654d",
-      "reason": "The launch header sends data to the same-origin application endpoint. Screen teardown releases both listeners and blocks late button updates. Staging evidence excludes raw launch data."
+      "fingerprint": "8921bfeb25c1267b7d285cbb6c5b2a52636df09bce18f5e61a33f0dac970b253",
+      "reason": "The launch header sends data to the same-origin application endpoint. The init example mounts documented SDK components and binds CSS variables only after mounting. Screen teardown releases both listeners and blocks late button updates. Staging evidence excludes raw launch data."
     }
   ]
 }

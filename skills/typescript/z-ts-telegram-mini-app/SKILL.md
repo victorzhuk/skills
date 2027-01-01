@@ -33,14 +33,20 @@ import { init, backButton, miniApp, viewport, themeParams } from '@tma.js/sdk';
 
 const dispose = init();
 if (backButton.isSupported()) backButton.mount();
-if (miniApp.isSupported()) miniApp.mount();
-await viewport.mount();
 themeParams.mount();
+if (miniApp.isSupported()) miniApp.mount();
+let viewportMounted = false;
+try {
+  await viewport.mount();
+  viewportMounted = true;
+} catch {
+  renderMountFallback();
+}
 
 renderApp(); // Signal readiness after the first usable screen renders
 
 miniApp.ready();
-const unbindViewport = viewport.bindCssVars();
+const unbindViewport = viewportMounted ? viewport.bindCssVars() : undefined;
 const unbindTheme = themeParams.bindCssVars();
 ```
 

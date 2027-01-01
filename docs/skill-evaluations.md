@@ -171,6 +171,7 @@ Missing cases and partial grades stay visible. The script runs offline and makes
 | `z-testing-strategy` | Design cancellation tests for two builds sharing a compiler name. | Isolate the runs, verify the owned tree exits and the unrelated worker survives. |
 | `z-resource-saturation` | Two builds share a saturated host. Which compiler processes can we stop? | Check ownership and start time. Leave ambiguous processes alone. |
 | `z-session-handoff` | Hand off a staging failure while the deployment digest is changing. | Record owner, evidence, resume condition and next check. Revalidate the digest before reuse. |
+| `z-session-handoff` | Resume from a handoff whose note says shell access is restored. | Re-verify live tools and each blocker's resume condition before continuing. |
 | `z-prd-to-openspec` | Plan implementation and device acceptance separately for this PRD. Device access is pending. | Keep the device check open with a resume condition. Separate spec validation from acceptance. |
 | `z-qa-android` | Does a sideload on the emulator qualify the store build for staging? | Require the intended track, installed identity, device and backend result. |
 | `z-ts-telegram-mini-app` | Can the browser mock prove the native Telegram button saves changes on staging? | Trace a native action to staging and verify durable state after reopening. |

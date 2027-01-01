@@ -9,7 +9,7 @@
 | Over-prompting | Tutorials obscure the action | Keep the common path in the body; move useful rare detail |
 | Under-prompting | Missing inputs or finish criteria force guesses | Name prerequisites, output, and verification |
 | Subjective rule | “Clean” or “professional” has no measurable meaning | Name the behavior, format, or constraint |
-| Host assumption | A tool, memory file, or question API is presumed available | Discover the installed contract and provide a fallback |
+| Host assumption | A tool, memory file, or question API is presumed available | Discover the installed contract; provide fallbacks for optional/read-only helpers and fail fast as `BLOCKED` when required mutating, execution, or dispatch capabilities are absent |
 | Imported authority | A reference starts tasks or adds approval gates | Preserve caller scope and host ownership |
 | False verification | A command cannot prove the claimed result | Exercise the actual artifact and a negative case |
 | Historical anecdote | “No project uses X” becomes universal policy | Discover the current repository; label preferences as defaults |

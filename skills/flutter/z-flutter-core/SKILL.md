@@ -33,6 +33,6 @@ Keep expensive CPU work off the mobile UI isolate. Measure before choosing `comp
 
 1. Check formatting without editing files with `dart format --output=none --set-exit-if-changed .`.
 2. Run `flutter analyze`.
-3. Exercise required journeys on a device or emulator. Record any native UI the runner cannot exercise.
+3. Preflight `flutter devices`, pin `-d <device-id>` to an approved device or headless emulator per [[z-qa-android]] (never auto-target the host desktop), and exercise required journeys. Report unavailable device journeys as `BLOCKED` separately from widget tests.
 4. Add widget tests for specific uncovered behavior. Use golden tests for visual contracts.
 5. Use a bounded test wrapper. See [[z-testing-strategy]] and [[z-qa-android]].

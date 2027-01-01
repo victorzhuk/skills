@@ -21,9 +21,11 @@ Account for source updates and deletions when they affect the metric.
 6. Publish each metric from one shared view, table, or query. Keep filters such as paid status consistent across dashboards.
 
 Advance the watermark with publication or make incomplete publication recoverable.
-Interrupt a late batch between publication and checkpointing. Replay it twice and compare the metric and watermark against one complete run.
+Only on an isolated disposable or staging target, interrupt a late batch between publication and checkpointing. Replay it twice and compare the metric and watermark against one complete run.
 
 ## Check the batch
+
+Report unavailable database, runner, or disposable-target checks as `BLOCKED` or `NOT RUN`, never as verified from SQL inspection alone.
 
 | Check | Evidence |
 |---|---|
@@ -31,7 +33,7 @@ Interrupt a late batch between publication and checkpointing. Replay it twice an
 | Nulls | Check required fields and the approved null rate. |
 | Live freshness | Compare the latest event time with the live freshness target. |
 | Historical backfill | Check source completeness across the declared interval. |
-| Replay | Retry a partial batch and run concurrent replays. Compare published logical results. |
+| Replay | On a disposable or staging target, retry a partial batch and run concurrent replays. Compare published logical results. |
 | Late event | Read the corrected historical reporting interval. |
 
 ## Schedule the load

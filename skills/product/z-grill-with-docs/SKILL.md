@@ -7,6 +7,7 @@ description: "Record agreed terms and decisions during an interview when the use
 
 ## Resolve open questions
 
+Verify file-write capability before starting; if read-only or write tools are unavailable, stop as `BLOCKED` or confirm switching to chat-only [[z-grill-me]].
 Follow the interview in [[z-grill-me]] before every question, including follow-ups about terms or conflicting records.
 Recheck the evidence and prior answers. Ask one unresolved question at a time.
 For supported choices, highlight the recommendation and explain the trade-off. Preserve fixed labels and values.

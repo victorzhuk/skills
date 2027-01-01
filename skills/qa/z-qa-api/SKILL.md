@@ -5,7 +5,7 @@ description: "Test API journeys through a running service. Use for REST contract
 
 # API testing
 
-Discover the service's test runner and existing contract-test style. Use [[z-bdd]] for acceptance through the running service's public protocol.
+Discover the service's test runner and existing contract-test style. Verify shell, write (when editing tests), container daemon, `curl`/`jq`, and target reachability before running integration or live checks; report missing required dependencies as `BLOCKED`. Use [[z-bdd]] for acceptance through the running service's public protocol.
 Exercise real application wiring and required dependencies. A health response alone does not prove a business journey.
 Add handler or dependency integration tests only for named residual risks per [[z-testing-strategy]]. Preserve existing tests.
 
@@ -40,7 +40,7 @@ func TestIntegrationStore(t *testing.T) {
 - Register cleanup immediately after each successful allocation. Close clients before terminating containers.
 - Isolate records or transactions across tests. Check that one test can modify its records without affecting another.
 - Keep Ryuk enabled by default. Disable it only for a documented CI limitation with an alternative cleanup mechanism.
-- Run short mode without external services. Then run the actual integration target with its dependencies.
+- Run short mode without external services. Then run the actual integration target with its dependencies; never accept `-short` skips as integration proof when required dependencies are `BLOCKED`.
 
 ## Live smoke checks
 
@@ -70,7 +70,7 @@ Use an adopted declarative tool such as Hurl when appropriate. Keep working repo
 
 ## Check the results
 
-Run the repository's bounded handler and integration targets. Exercise an unexpected status, invalid body, unauthorized request, and unavailable dependency. Assert the expected result in each case. Report scope and unavailable external checks.
+Run the repository's bounded handler and integration targets. Exercise an unexpected status, invalid body, unauthorized request, and unavailable dependency. Assert the expected result in each case. Report scope and mark missing required external checks as `BLOCKED`.
 
 [TestMain](https://pkg.go.dev/testing#hdr-Main), [Testcontainers cleanup](https://golang.testcontainers.org/features/garbage_collector/).
 

@@ -9,17 +9,18 @@ description: "Debug Go crashes, hangs, races, leaks, and latency. Use for race r
 
 1. Capture the error, stack, inputs, and affected build.
 2. Find the smallest repeatable check through the affected interface. Use a unit test, integration test, or scripted command.
-3. For regressions, use `git bisect` when you have a known working revision.
+3. For regressions, use `git bisect` only in a clean/disposable worktree with write permission (always clean up with `git bisect reset`).
 4. If reproduction requires a live service, collect bounded logs, traces, or profiles during the failure.
-5. Change one condition at a time. Compare the result with the original failure.
+5. Change one condition at a time. Compare the result with the original failure. Stop and escalate per [[z-systematic-debugging]] after three failed hypotheses or unrepeatable probes.
 
 ## Decision tree
 
 | Symptom | First move |
 |---|---|
+| Toolchain / sandbox / mode block | Missing binary, `CGO_ENABLED=0` on `-race`, unwritable cache, permission denial, or read-only session -> report `BLOCKED` or stay on read-only logs/artifacts instead of editing code. |
 | Build fails | `go build ./... 2>&1`, then `go vet ./...` |
 | Wrong output | Reproduce the observed value. Check error handling and boundary inputs. |
-| Panic / crash | `GOTRACEBACK=all ./app`, read the full stack |
+| Panic / crash | `timeout 30s env GOTRACEBACK=all ./app`, read the full stack |
 | Flaky / race | `timeout 5m go test -parallel 4 -p 2 -race -timeout 5m ./...` |
 | Hang | `curl -fsS --max-time 10 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2'` on the diagnostic listener |
 | High CPU | pprof CPU profile → flamegraph |
@@ -113,6 +114,8 @@ go tool pprof -top -base base.pb.gz current.pb.gz
 
 ## Delve (breakpoint debugging)
 
+Preflight `dlv`, an interactive TTY, and `ptrace` permission before launching Delve; otherwise stay on bounded tests, logs, or pprof.
+
 ```sh
 dlv test ./internal/mypackage -- -test.run TestMyCase
 dlv attach "${TARGET_PID:?set TARGET_PID to the process ID}"
@@ -123,10 +126,12 @@ Useful commands: `b main.go:42`, `c`, `n`, `s`, `p myVar`, `goroutines`,
 
 ## GODEBUG tracing
 
+Wrap server binaries with `timeout` and ensure shutdown after sampling.
+
 ```sh
-GODEBUG=gctrace=1 ./app          # GC pause frequency and size
-GODEBUG=schedtrace=1000 ./app    # scheduler events every 1s
-GODEBUG=asyncpreemptoff=1 ./app  # disable async preemption (debugging only)
+timeout 30s env GODEBUG=gctrace=1 ./app          # GC pause frequency and size
+timeout 30s env GODEBUG=schedtrace=1000 ./app    # scheduler events every 1s
+timeout 30s env GODEBUG=asyncpreemptoff=1 ./app  # disable async preemption (debugging only)
 ```
 
 Escape analysis (find unintended heap allocations):

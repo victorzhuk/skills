@@ -9,6 +9,7 @@ Choose the workload and success contract before choosing a tool. Reuse the proje
 
 ## Establish the experiment
 
+Verify caller authorization, shell/write capabilities, installed `k6`/`locust` binary, and required environment variables before authoring scripts or sending traffic; stop as `BLOCKED` if missing.
 Record the target, authorization, traffic, data, duration, concurrency, and cleanup plan. Derive latency and error thresholds from service requirements or the stated experiment.
 
 Use existing k6 or Locust scripts when appropriate. Evaluate other established tools against this project's workload and requirements.
@@ -87,6 +88,7 @@ Set the Locust exit policy to reflect the required failure threshold. Use the in
 ## Check the run
 
 - The healthy case passes. A wrong status, invalid body, or failed business assertion fails the run.
+- Separate runner, sandbox, auth, and egress failures (`BLOCKED`) from target overload or error-rate failures (`FAIL`).
 - For the direct health check, verify that a redirect to a healthy endpoint fails without following it.
 - All journeys contribute to the intended failure gate.
 - Report achieved load, dropped work, and generator saturation.

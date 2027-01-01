@@ -70,9 +70,10 @@ Set Composer's platform constraint when resolving on a different runtime. Check 
 ```
 
 Use the project's PSR-4 mapping for new classes. Match the existing formatter, such as PHP-CS-Fixer or Laravel Pint.
-Use the configured PHPStan level. Review each baseline entry when adopting analysis on an existing codebase.
+Use the configured PHPStan level. Review each baseline entry when adopting analysis on an existing codebase. Generating a baseline mutates `phpstan-baseline.neon`; run it only for one-time adoption, never for routine checks or hiding new findings.
 
 ```sh
+# one-time adoption only (writes phpstan-baseline.neon)
 vendor/bin/phpstan analyse --generate-baseline
 ```
 
@@ -105,8 +106,8 @@ Run tests through the bounded project wrapper. See [[z-testing-strategy]] and [[
 
 ## Check the project
 
-1. Run `composer validate` and the project's dependency audit.
-2. Run the configured PHPStan and formatter checks. Use check mode when inspecting the tree.
+1. Run `composer validate` and the project's dependency audit (report offline advisory failures as `BLOCKED`).
+2. Run read-only PHPStan (`vendor/bin/phpstan analyse`) and formatter checks in check mode when inspecting the tree.
 3. Exercise the changed behavior through the project's runtime and framework.
 
 Read the applicable [Symfony](references/symfony.md), [Laravel](references/laravel.md), or [Yii2](references/yii.md) reference.

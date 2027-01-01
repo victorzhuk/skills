@@ -1,11 +1,11 @@
 ---
 name: z-session-handoff
-description: "Hand off a session or resume interrupted work. Record verified state, decisions, evidence, blockers, and the next action. Recheck prerequisites when the deployment or artifact digest changes. Redact secrets."
+description: "Hand off a session or resume interrupted work. Record verified state, decisions, evidence, blockers, and the next action. Recheck live capabilities and changed prerequisites on resume. Redact secrets."
 ---
 
 # Session handoff
 
-Write a handoff that another session can use without prior context. Use the requested location or the OS temporary directory.
+Write a handoff that another session can use without prior context. Use the requested location or the OS temporary directory; return the handoff in chat if file write is unavailable.
 
 ## Record the handoff
 
@@ -20,8 +20,8 @@ Write a handoff that another session can use without prior context. Use the requ
 
 Link to the plan, decision, issue, commit, or diff that contains the detail. Record decisions that otherwise exist only in the conversation.
 
-For interrupted work, keep one short entry per blocker. Include target, revision, artifact digest if built, environment, last evidence, blocker, owner if known, observable resume condition, and next action.
-On resume, recheck changed prerequisites first. Compare live state with the recorded target and mark affected evidence stale.
+For interrupted work, keep one short entry per blocker. Include target, revision, artifact digest if built, environment, last evidence, verified blocking layer and evidence, owner if known, observable resume condition, and next action.
+On resume, check active session mode and tool capabilities, directly re-verify each blocker's resume condition, and recheck changed prerequisites first. Never trust handoff prose or a user resume message alone. Compare live state with the recorded target and mark affected evidence stale.
 Continue from the first unmet condition. Preserve settled decisions and recheck authorization before any pending side effect.
 
 ## Redact

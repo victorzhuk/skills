@@ -48,12 +48,15 @@ For test-only requests return the requested Rust test module.
 
 ## Replay and triage
 
+Preflight that `ephyra` is resolved in `Cargo.lock` and that edit/execution tools are available; stop as `BLOCKED` rather than dropping `--locked` or adding unapproved dependencies.
+
 ```sh
 timeout 60s cargo test --locked -j 1 --test properties sorting_ignores_input_order -- --exact --test-threads=1
 ```
 
+Distinguish compile, `--locked`, sandbox, and timeout (`124`) failures from counterexamples when `EPHYRA_REPLAY` is absent.
 Record the reduced input and exact printed `EPHYRA_REPLAY` value. Set that variable for the same targeted command.
-Compare the outputs with the contract. Repair a confirmed implementation defect within scope. Replay, then unset the variable for fresh cases.
+Compare the outputs with the contract. Repair a confirmed implementation defect within scope. Replay, then unset the variable for fresh cases. Cap repair-replay iterations per [[z-testing-strategy]] and escalate if `EPHYRA_REPLAY` fails to reproduce or hits the recovery limit.
 If the property is wrong or the contract ambiguous, preserve the test and submit the counterexample for review.
 Include the violated assertion, observed outputs, and contract evidence.
 

@@ -84,17 +84,17 @@ Check runtime support before relying on a shared process namespace.
 
 ## Check the workload
 
-Run these examples against the intended namespace, release, and cluster. Preserve both pipeline and command exit codes.
+Verify installed tools (`helm`, `kubeconform`, `kubectl`), writable temp path, explicit `--context`/`--namespace`, and cluster read access before running live commands. Separate offline rendering from live cluster checks; report missing tools, cluster access, or RBAC as `BLOCKED`. Preserve both pipeline and command exit codes.
 For `kubectl diff`, exit 1 means differences and a higher code indicates an error.
 
 Use a fresh private output path for the rendered manifest. Remove it after reviewing the diff.
 Stop on render failure before interpreting any diff status.
 
 ```sh
-helm lint ./chart || exit 1
-helm template app ./chart > "${RENDERED:?set a private manifest path}" || exit 1
-kubeconform -summary "$RENDERED" || exit 1
-kubectl diff -f "$RENDERED"
+helm lint ./chart &&
+  helm template app ./chart > "${RENDERED:?set a private manifest path}" &&
+  kubeconform -summary "$RENDERED" &&
+  kubectl diff --context "${KUBE_CONTEXT:?set context}" -n "${KUBE_NAMESPACE:?set namespace}" -f "$RENDERED"
 ```
 
 Check rollout status separately after the approved deployment.

@@ -207,12 +207,13 @@ plain-HTTP access without standing up a proxy.
 
 ## Checks
 
+Run `buf generate` only during authorized edits after preflighting `buf`, local plugins or BSR network access, and write permission (`clean: true` deletes files). Keep checks read-only:
+
 ```sh
 buf lint
 buf breaking --against '.git#branch=master'  # use the project's compatibility baseline
-buf generate
 go build ./... && go vet ./...
-grpcurl -plaintext localhost:PORT list   # requires reflection registered
+grpcurl -plaintext localhost:PORT list   # optional: requires a running reflection-enabled target
 ```
 
 Exercise an old client against the new server and a new client against the old server. Check binary and JSON consumers where supported.

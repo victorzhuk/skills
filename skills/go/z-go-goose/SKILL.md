@@ -69,10 +69,12 @@ Give each compound SQL statement its own annotation pair.
 
 ## CLI usage
 
-```sh
-go install github.com/pressly/goose/v3/cmd/goose@v3.29.0
+Preflight `command -v goose` or the project's `go tool goose` before running (skip global `go install` in read-only or unapproved sessions). Verify `$DATABASE_URL` targets a disposable or explicitly approved database before running `status`, `up`, or `down`. Note that `goose status` initializes `goose_db_version` if absent; for strict read-only checks query `goose_db_version` directly as in `checkMigration` below.
 
-goose -dir ./migrations postgres "$DATABASE_URL" create add_jobs sql
+```sh
+go install github.com/pressly/goose/v3/cmd/goose@v3.29.0  # authorized setup only
+
+goose -dir ./migrations create add_jobs sql
 goose -dir ./migrations postgres "$DATABASE_URL" status
 goose -dir ./migrations postgres "$DATABASE_URL" up
 ```
@@ -207,6 +209,8 @@ Before running Down, migrate any rows that use `cancelled`. Coordinate accepted 
 - Separate heavy backfills from schema changes. Give the operator a resumable procedure.
 
 ## Checks
+
+Verify `$DATABASE_URL` targets a disposable or approved database (`status` initializes `goose_db_version` when missing).
 
 ```sh
 goose -dir ./migrations postgres "$DATABASE_URL" status

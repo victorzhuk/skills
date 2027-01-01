@@ -54,7 +54,7 @@ Check cache hits in the build log. Record the resulting image digest.
 
 For GitOps, compare the promotion commit and intended digest with the target overlay, reconciled revision, and running image identities across replicas.
 Resolve multi-platform images to the expected platform digests. Check the actual route and environment before smoke tests.
-Hold promotion on drift, mixed versions after rollout, or stale reconciliation. Recover through the declared source of truth and verify convergence again.
+Hold promotion on drift, mixed versions after rollout, or stale reconciliation. Recover through the declared source of truth and verify convergence again. If cluster read access is unavailable during drift inspection, report `BLOCKED`/unverified rather than assuming clean state.
 Use [[z-release-qualification]] for the decision across components.
 
 Review the rendered change and artifact before deployment. Bind approval to the exact digest or saved plan.
@@ -99,6 +99,8 @@ In a test environment, submit three distinct revisions while the first deploymen
 Confirm the final digest and verify that recovery selects the previous working artifact.
 
 ## Check deployment and recovery
+
+Keep static workflow authoring and read-only drift inspection separate from live deployments and test-environment mutations (which require explicit scope and approval). Preflight `actionlint`, GitHub/cluster/SSH auth, and test-environment availability; report unavailable external checks as `BLOCKED` or unverified.
 
 1. Run `actionlint .github/workflows/*.yml`. Inspect the rendered plan and the active environment rules.
 2. Check the deployed revision or digest and exercise the intended service route.

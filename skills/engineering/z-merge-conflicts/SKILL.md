@@ -9,6 +9,7 @@ Resolve by intent and preserve unrelated work.
 
 ## Process
 
+0. Unless the caller asked for advisory analysis only, verify file-edit and Git shell capabilities exist; stop immediately as `BLOCKED` if absent before inspecting history or asking resolution choices.
 1. Identify the merge, rebase, or cherry-pick and its current commit. Record conflicting paths and pre-existing staged and unstaged changes.
 2. Read each side's commits and relevant PRs or tickets. Explain why each change exists.
 3. Preserve both intents when compatible. Use the caller's stated goal to resolve differences.

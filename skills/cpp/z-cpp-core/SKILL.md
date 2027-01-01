@@ -28,7 +28,7 @@ Identify the generator and source in generated files. Correct warnings in the ge
 
 ## Check the build and ABI
 
-1. Build the configured directory with the project's warning policy. Use `cmake --build .` from that directory.
-2. Run the suite with AddressSanitizer and UndefinedBehaviorSanitizer on supported targets.
+1. Build the configured directory with the project's warning policy using a bounded command (`timeout 10m cmake --build <build-dir> --parallel <N>` or project wrapper; see [[z-testing-strategy]]).
+2. Preflight sanitizer preset/runtime support, then run AddressSanitizer and UndefinedBehaviorSanitizer on supported targets. Report sandbox/kernel sanitizer errors (`ptrace` denial, ASLR mapping) as `BLOCKED`, not C++ bugs or silent skips.
 3. Run ThreadSanitizer in a separate supported build for threaded code.
 4. Prefer the project's test wrapper. A bounded fallback is `timeout 5m ctest --timeout 120 --parallel 4`.

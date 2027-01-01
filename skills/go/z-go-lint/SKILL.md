@@ -8,12 +8,13 @@ description: "Configure golangci-lint or investigate Go lint findings. Use for v
 ## Commands
 
 ```bash
-golangci-lint run ./...            # all configured linters
-golangci-lint run --fix ./...      # auto-fix where possible
-golangci-lint fmt ./...            # format (v2+)
+golangci-lint run ./...            # all configured linters (read-only)
+golangci-lint fmt --diff ./...     # check formatting without editing (v2+)
+golangci-lint run --fix ./...      # MUTATING: authorized edits only
+golangci-lint fmt ./...            # MUTATING: format in place (v2+)
 golangci-lint run --enable-only govet ./...
 golangci-lint linters              # list all available linters
-golangci-lint migrate              # convert v1 config to v2
+golangci-lint migrate              # MUTATING: overwrites .golangci.yml and writes .bck.yml
 ```
 
 Use the repository's lint target when available.
@@ -168,6 +169,7 @@ The linter name tells you the rule. Add `--verbose` for timing and context.
 
 | Problem | Fix |
 |---|---|
+| Missing binary / Go-version mismatch / cache error | Preflight `golangci-lint --version` (major version + built Go version vs `go.mod`), a golangci-lint config file (`.golangci.yml`, `.yaml`, `.toml` or `.json`), and a writable cache; report `BLOCKED` toolchain issues instead of editing code or config. |
 | Deadline exceeded | Identify the slow stage before changing the project deadline. |
 | Legacy backlog | Compare against the actual review base. Include all requested new work. |
 | Linter unavailable | Check the installed binary's list of linters. |
@@ -196,7 +198,7 @@ if [ -n "$unformatted" ]; then
     printf '%s\n' "$unformatted" >&2
     exit 1
 fi
-go vet ./... && golangci-lint run ./...
+go vet ./... && golangci-lint run ./...  # requires a golangci-lint config file
 ```
 
 `gofmt -l` can list unformatted files and exit successfully. Require both success and empty output.
@@ -205,11 +207,13 @@ Report findings in the review scope. Apply fixes only when requested. Preserve c
 ## Do not
 
 - Suppress security linters (`gosec`, `bodyclose`, `sqlclosecheck`) without a written reason.
-- Run `golangci-lint` without a `.golangci.yml` — defaults change across versions.
+- Run `golangci-lint` without a golangci-lint config file (`.golangci.yml`, `.yaml`, `.toml` or `.json`). Defaults change across versions.
 - Rely on auto-fix for security or error-handling findings — check each one.
 - Add `nolintlint` to the disabled list — it guards the rest.
 
 ## Verification
+
+Verify a golangci-lint config file (`.golangci.yml`, `.yaml`, `.toml` or `.json`) exists before running.
 
 ```sh
 golangci-lint run ./... && go vet ./...

@@ -241,6 +241,8 @@ Register them by hand in the composition root — these handlers live outside ge
 
 ## Verification
 
+Run bounded tests covering histogram recording, span error status, attribute/PII redaction, and public-vs-management listener isolation. Check that the selection matched tests. When a runnable server exists, also verify startup, probes, and shutdown under a process deadline.
+
 ```sh
-OTEL_LOG_LEVEL=debug go run ./cmd/server
+timeout 5m go test -timeout 2m -p 2 -parallel 4 -run 'Test.*(Metrics|Trace|Observability|Listener|Health)' ./...
 ```

@@ -12,6 +12,7 @@ def adb(serial, *args, timeout=15):
         ["adb", "-s", serial, *args],
         check=True,
         stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         timeout=timeout,
     ).stdout
 
@@ -25,7 +26,14 @@ def wait_ready(serial, seconds):
                 timeout=min(remaining, 5),
             ).strip() == b"1":
                 return
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        except FileNotFoundError as error:
+            raise RuntimeError(f"adb not found while waiting for {serial}: {error}") from error
+        except subprocess.CalledProcessError as error:
+            stderr = (error.stderr or b"").decode("utf-8", errors="replace").strip()
+            lower = stderr.lower()
+            if any(marker in lower for marker in ("unauthorized", "permission denied", "insufficient permissions")):
+                raise RuntimeError(f"{serial} blocked before boot check: {stderr}") from error
+        except subprocess.TimeoutExpired:
             pass
         time.sleep(max(0, min(1, deadline - time.monotonic())))
     raise RuntimeError(f"{serial} did not complete Android boot within {seconds}s")

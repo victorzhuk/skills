@@ -7,6 +7,7 @@ description: "Run acceptance and required regression checks with the project run
 
 ## Select the runner and scope
 
+Verify shell execution (and write access if creating a QA log) plus required runner and service availability before reading CI/build files. If missing or denied, stop immediately as `BLOCKED` naming the blocking layer (host mode, guard/sandbox, or missing tool/fixture).
 For a summary of existing results, use [[z-qa-debugger]] without starting a run.
 Read CI, project instructions, and local QA commands. Inspect the actual Makefile, Taskfile, justfile, or package scripts.
 Use the existing wrapper and fixture setup. See [[z-just]], [[z-go-makefile]], or [[z-go-taskfile]] for wrapper behavior.
@@ -20,7 +21,7 @@ For an explicitly named test, package, or phase, run only that scope. A general 
 
 Apply the process deadlines, test timeouts, and worker limits in [[z-testing-strategy]].
 Follow exact dispatched commands when the caller supplies them. Use the prescribed lifecycle to apply their limits.
-Within a phase, collect the requested failure evidence. After a failed phase, stop unless the caller requests continuation.
+Within a phase, collect the requested failure evidence. Stop the current phase immediately on any capability, mode, or guard blocker without retrying or running remaining phase commands. After a failed phase, stop unless the caller requests continuation.
 Use existing tools. Adding dependencies or screenshot baselines requires the corresponding scope.
 
 ## Record the result

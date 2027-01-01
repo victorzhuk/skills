@@ -16,10 +16,10 @@ For a migration, write the expected entry point beside each supported feature co
 Check default, alternate only, combined and neither where applicable.
 Disable default features when testing the alternate alone.
 A combined build can still launch the default frontend.
-Check which window opens from the packaged executable.
+Check which window opens from the packaged executable inside an isolated desktop ([[z-rust-gpui-linux]]).
 
 Treat the default switch, removal of the alternate and release approval as separate decisions.
-When GTK remains supported, preserve its source build and launch check. See [[z-rust-gtk4]].
+When GTK remains supported, preserve its source build and isolated-desktop launch check. See [[z-rust-gtk4]] and [[z-rust-gpui-linux]].
 
 ## Separate the controller from the window
 
@@ -49,7 +49,7 @@ Route explicit quit through the controller's cleanup path. Keep failed cleanup v
 
 ## Check
 
-Use an isolated desktop as described in [[z-rust-gpui-linux]].
+Use an isolated desktop as described in [[z-rust-gpui-linux]]. Preflight an isolated container session D-Bus and `StatusNotifierWatcher` before tray tests; report `BLOCKED` if absent rather than inheriting the host session bus or blaming tray code.
 With a session active, edit a field, hide the window and issue two activation requests during restore.
 Expect one window, the same session, an intact draft and a masked secret.
 Repeat with tray loss and failed creation. Check that quit terminates the session once.

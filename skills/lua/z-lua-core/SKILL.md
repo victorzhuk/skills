@@ -31,5 +31,5 @@ Check the chosen runtime before using later syntax, integer operations, or garba
 
 ## Check the host binding
 
-Exercise scripts through the host binding. Include a sparse table, a rejected capability, resource exhaustion, and a cancelled callback.
+Exercise scripts through the host binding under an outer process deadline and memory cap per [[z-testing-strategy]]. Include a sparse table, a rejected capability, resource exhaustion, and a cancelled callback.
 Run the project's Lua linter on maintained scripts. [Lua reference manual](https://www.lua.org/manual/5.4/manual.html#2.1)

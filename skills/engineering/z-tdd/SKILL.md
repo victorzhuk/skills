@@ -6,6 +6,7 @@ description: "Use red-green-refactor to implement behavior through a public inte
 # Test-driven development
 
 Use this procedure when test-first is the agreed sequence. Preserve a caller-approved tests-after sequence.
+Verify file-edit and test-runner capabilities before starting; if either is unavailable or read-only mode strips it, stop immediately as `BLOCKED`.
 
 ## Select the behavior
 
@@ -16,7 +17,7 @@ Preserve the caller's approved interfaces. Resolve a missing scope decision befo
 ## Run one cycle
 
 1. **Red.** Write a test for the expected behavior. Derive its expected value from the requirement or an independent worked example.
-2. Run the test. Observe failure for the expected reason. Fix unrelated setup errors before proceeding.
+2. Run the test. Observe failure for the expected reason. Fix unrelated setup errors before proceeding, within [[z-testing-strategy]] recovery limits; switch to [[z-systematic-debugging]] or escalate to the caller if setup or Red/Green cycles fail repeatedly.
 3. **Green.** Implement only the behavior needed for the test. Run the test again.
 4. **Refactor.** Improve structure within scope while the tests pass. Repeat for the next behavior.
 
